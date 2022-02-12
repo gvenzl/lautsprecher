@@ -1,6 +1,12 @@
 # Compiled class file
 *.class
 
+# Output directory
+target/
+
+# Project directory
+.idea/
+
 # Log file
 *.log
 
