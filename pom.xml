@@ -32,11 +32,11 @@
 
     <dependencies>
         <dependency>
-            <groupId>io.github.redouane59.twitter</groupId>
-            <artifactId>twittered</artifactId>
-            <version>2.15</version>
+            <groupId>org.json</groupId>
+            <artifactId>json</artifactId>
+            <version>20211205</version>
         </dependency>
-    </dependencies>
+   </dependencies>
 
     <properties>
         <maven.compiler.source>17</maven.compiler.source>
@@ -61,5 +61,4 @@
             </plugin>
         </plugins>
     </build>
-
 </project>
