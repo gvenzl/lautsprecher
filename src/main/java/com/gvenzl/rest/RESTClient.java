@@ -28,6 +28,8 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.Base64;
+import java.util.HashMap;
+import java.util.Map;
 
 public class RESTClient {
 
@@ -35,15 +37,25 @@ public class RESTClient {
             .version(HttpClient.Version.HTTP_2)
             .build();
 
-    private String basicAuthorization = "";
+    private final HashMap<String, String> headers = new HashMap<>();
 
     public void setBasicAuthorization(String username, String password) {
-        basicAuthorization =
-                "Basic " + Base64.getEncoder().encodeToString((username + ":" + password).getBytes());
+        headers.put("Authorization",
+                "Basic " + Base64.getEncoder().encodeToString((username + ":" + password).getBytes()));
+        headers.put("Content-Type", "application/x-www-form-urlencoded");
     }
 
-    public void resetBasicAuthentication() {
-        basicAuthorization = "";
+    public void setBearerToken(String token) {
+        headers.put("Authorization", "Bearer " + token);
+        headers.put("Content-Type", "application/json");
+    }
+
+    public void setHeader(String key, String value) {
+        headers.put(key, value);
+    }
+
+    public void resetHeaders() {
+        headers.clear();
     }
 
     public HttpResponse<String> get(String uri) throws IOException, InterruptedException {
@@ -54,9 +66,7 @@ public class RESTClient {
 
     public HttpResponse<String> post(String uri, String body) throws IOException, InterruptedException {
         HttpRequest.Builder httpBuilder = buildRequest(uri);
-        httpBuilder
-                .header("Content-Type", "application/x-www-form-urlencoded")
-                .POST(HttpRequest.BodyPublishers.ofString(body));
+        httpBuilder.POST(HttpRequest.BodyPublishers.ofString(body));
 
         return send(httpBuilder.build());
     }
@@ -65,9 +75,8 @@ public class RESTClient {
         HttpRequest.Builder httpBuilder = HttpRequest.newBuilder();
         httpBuilder.uri(URI.create(uri));
 
-        if (!basicAuthorization.isEmpty()) {
-            httpBuilder
-                    .header("Authorization", basicAuthorization);
+        for (Map.Entry<String, String > entry : headers.entrySet()) {
+            httpBuilder.header(entry.getKey(), entry.getValue());
         }
 
         return httpBuilder;
