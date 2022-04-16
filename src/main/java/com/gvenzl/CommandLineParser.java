@@ -1,0 +1,155 @@
+/*
+ * Since: March 2022
+ * Author: gvenzl
+ * Name: CommandLineParser.java
+ * Description: Parses command line arguments.
+ *
+ * Copyright 2022 Gerald Venzl
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ */
+
+package com.gvenzl;
+
+public class CommandLineParser {
+
+    private final String CONFIG = "-config";
+
+    private final String CONFIG_PATH = "-path";
+
+    private final String DATABASE_TYPE = "-dbtype";
+    private final String DATABASE_HOST = "-dbhost";
+    private final String DATABASE_PORT = "-dbport";
+    private final String DATABASE_NAME = "-dbname";
+    private final String DATABASE_USER = "-dbuser";
+    private final String DATABASE_PASS = "-dbpass";
+
+    private final String TWITTER_API_KEY = "-twitterapikey";
+    private final String TWITTER_API_SECRET = "-twitterapikeysecret";
+    private final String TWITTER_USER_ID = "-twitteruserid";
+
+    private boolean configuration = false;
+    private String configPath = "";
+
+    private String databaseType = "";
+    private String databaseHost = "";
+    private String databasePort = "";
+    private String databaseName = "";
+    private String databaseUser = "";
+    private String databasePassword = "";
+
+    private String twitterApiKey = "";
+    private String twitterApiKeySecret = "";
+    private String twitterUserId = "";
+
+    public void parse(String[] args) {
+        for (int i=0; i<args.length; i++) {
+            switch (args[i]) {
+                case CONFIG -> {
+                    configuration = true;
+                }
+                case CONFIG_PATH -> {
+                    configPath = args[++i];
+                }
+                case DATABASE_TYPE -> {
+                    databaseType = args[++i];
+                }
+                case DATABASE_HOST -> {
+                    databaseHost = args[++i];
+                }
+                case DATABASE_PORT -> {
+                    databasePort = args[++i];
+                }
+                case DATABASE_NAME -> {
+                    databaseName = args[++i];
+                }
+                case DATABASE_USER -> {
+                    databaseUser = args[++i];
+                }
+                case DATABASE_PASS -> {
+                    databasePassword = args[++i];
+                }
+                case TWITTER_API_KEY -> {
+                    twitterApiKey = args[++i];
+                }
+                case TWITTER_API_SECRET -> {
+                    twitterApiKeySecret = args[++i];
+                }
+                case TWITTER_USER_ID -> {
+                    twitterUserId = args[++i];
+                }
+            }
+        }
+    }
+
+    public void printHelp() {
+        System.out.println("-config                       Stores configuration into configuration file.");
+        System.out.println("    -path                     Path for configuration file (default $HOME).");
+        System.out.println();
+        System.out.println("    -dbtype                   Database type [sqlite, postgres].");
+        System.out.println("    -dbhost                   Database hostname.");
+        System.out.println("    -dbport                   Database port.");
+        System.out.println("    -dbname                   Database name");
+        System.out.println("    -dbuser                   Database user.");
+        System.out.println("    -dbpass                   Database user password.");
+        System.out.println();
+        System.out.println("    -twitterapikey            Twitter API key.");
+        System.out.println("    -twitterapikeysecret      Twitter API key secret.");
+    }
+
+    public boolean hasConfiguration() {
+        return configuration;
+    }
+
+    public String getConfigPath() {
+        return configPath;
+    }
+
+    public String getDatabaseType() {
+        return databaseType;
+    }
+
+    public String getDatabaseHost() {
+        return databaseHost;
+    }
+
+    public String getDatabasePort() {
+        return databasePort;
+    }
+
+    public String getDatabaseName() {
+        return databaseName;
+    }
+
+    public String getDatabaseUser() {
+        return databaseUser;
+    }
+
+    public String getDatabasePassword() {
+        return databasePassword;
+    }
+
+    public String getTwitterApiKey() {
+        return twitterApiKey;
+    }
+
+    public String getTwitterApiKeySecret() {
+        return twitterApiKeySecret;
+    }
+
+    public String getTwitterUserId() {
+        return twitterUserId;
+    }
+
+}

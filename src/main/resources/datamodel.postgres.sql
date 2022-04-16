@@ -18,7 +18,7 @@ CREATE TABLE media_types
   media_type       VARCHAR(255)  NOT NULL,
   file_extension   VARCHAR(6)    NOT NULL,
   CONSTRAINT media_types_uk_001
-     UNIQUE (media_mime_type, file_extension)
+     UNIQUE (mime_type, file_extension)
 );
 
 --
@@ -58,14 +58,13 @@ CREATE TABLE platforms
 (
   platform_id           NUMERIC        NOT NULL PRIMARY KEY,
   name                  VARCHAR(255)   NOT NULL,
+  user_id               VARCHAR(255)   NOT NULL,
   api_key               VARCHAR(255),
   api_secret_key        VARCHAR(255),
-  access_token          VARCHAR(255),
-  access_token_secret   VARCHAR(255)
+  bearer_token          VARCHAR(255)
 );
 
-CREATE UNIQUE INDEX platform_uk_001 ON platform (api_key, api_secret_key);
-CREATE UNIQUE INDEX platform_uk_002 ON platform (access_token, access_token_secret);
+CREATE UNIQUE INDEX platform_uk_001 ON platforms (api_key, api_secret_key. bearer_token;
 
 --
 -- posts_platforms: stores posts per platform relationship
@@ -102,4 +101,15 @@ CREATE TABLE schedule
   CONSTRAINT schedule_time_units_fk_001
      FOREIGN KEY (unit_id)
         REFERENCES time_units (unit_id)
+);
+
+--
+-- metrics: contains platform metrics
+--
+CREATE TABLE metrics
+(
+  platform_id    NUMERIC                        NOT NULL,
+  name           VARCHAR(250)                   NOT NULL,
+  value          VARCHAR(250)                   NOT NULL,
+  pull_tms       TIMESTAMP (0) WITH TIME ZONE   NOT NULL
 );

@@ -1,4 +1,10 @@
 --
+-- platforms
+--
+INSERT INTO platforms (platform_id, name) VALUES (1, 'Twitter');
+INSERT INTO platforms (platform_id, name) VALUES (2, 'LinkedIn');
+
+--
 -- media_types
 --
 INSERT INTO media_types (media_type_id, mime_type, media_type, file_extension) VALUES ( 1, 'audio/aac', 'AAC audio', 'aac');
@@ -86,9 +92,9 @@ INSERT INTO media_types (media_type_id, mime_type, media_type, file_extension) V
 --
 INSERT INTO time_units (unit_id, name) VALUES (1, 'Minutes');
 INSERT INTO time_units (unit_id, name) VALUES (2, 'Hours');
-INSERT INTO time_units (unit_id, name) VALUES (1, 'Days');
-INSERT INTO time_units (unit_id, name) VALUES (1, 'Weeks');
-INSERT INTO time_units (unit_id, name) VALUES (1, 'Months');
+INSERT INTO time_units (unit_id, name) VALUES (3, 'Days');
+INSERT INTO time_units (unit_id, name) VALUES (4, 'Weeks');
+INSERT INTO time_units (unit_id, name) VALUES (5, 'Months');
 
 
 COMMIT;
