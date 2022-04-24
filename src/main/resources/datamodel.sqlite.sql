@@ -1,7 +1,7 @@
 --
 -- posts: hold posts
 --
-CREATE TABLE IF NOT EXISTS posts
+CREATE TABLE posts
 (
   post_id      NOT NULL PRIMARY KEY,
   text         ,
@@ -61,6 +61,8 @@ CREATE TABLE platforms
   user_id               NOT NULL,
   api_key               ,
   api_secret_key        ,
+  access_token          ,
+  access_token_secret   ,
   bearer_token
 );
 
@@ -79,6 +81,20 @@ CREATE TABLE posts_platforms
   CONSTRAINT post_platforms_platform_fk_002
      FOREIGN KEY (platform_id)
         REFERENCES platforms (platform_id)
+);
+
+--
+-- twitter_user_metrics: stores user information from the platform
+--
+CREATE TABLE twitter_user_metrics
+(
+  user_id     NOT NULL,
+  user_name   NOT NULL,
+  pull_tms    NOT NULL,
+  followers   ,
+  following   ,
+  tweets      ,
+  listedCount
 );
 
 --

@@ -61,6 +61,8 @@ CREATE TABLE platforms
   user_id               VARCHAR(255)   NOT NULL,
   api_key               VARCHAR(255),
   api_secret_key        VARCHAR(255),
+  access_token          VARCHAR(255),
+  access_token_secret   VARCHAR(255),
   bearer_token          VARCHAR(255)
 );
 
@@ -79,6 +81,20 @@ CREATE TABLE posts_platforms
   CONSTRAINT post_platforms_platform_fk_002
      FOREIGN KEY (platform_id)
         REFERENCES platforms (platform_id)
+);
+
+--
+-- twitter_user_metrics: stores user information from the platform
+--
+CREATE TABLE twitter_user_metrics
+(
+  user_id       NUMERIC                      NOT NULL,
+  user_name     VARCHAR(4000)                NOT NULL,
+  pull_tms      TIMESTAMP (0) WITH TIME ZONE NOT NULL,
+  followers     NUMERIC,
+  following     NUMERIC,
+  tweets        NUMERIC,
+  listedCount   NUMERIC
 );
 
 --

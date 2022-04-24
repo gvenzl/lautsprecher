@@ -28,6 +28,8 @@ public record Platforms(
         String userId,
         String apiKey,
         String apiSecret,
+        String accessToken,
+        String accessTokenSecret,
         String bearerToken) {
     public Platforms {
         java.util.Objects.requireNonNull(platformId);

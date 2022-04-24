@@ -1,8 +1,8 @@
 /*
- * Since: March 2022
+ * Since: April 2022
  * Author: gvenzl
- * Name: TwitterUserStats.java
- * Description: Twitter user stats record
+ * Name: TweetStats.java
+ * Description:
  *
  * Copyright 2022 Gerald Venzl
  *
@@ -20,15 +20,8 @@
  *
  */
 
-package com.gvenzl.social.twitter;
+package com.gvenzl.social.twitter.stats.tweet;
 
-import java.util.Date;
-
-public record TwitterUserStats(
-        String userName,
-        Date pull_tms,
-        Integer followers,
-        Integer following,
-        Integer tweets,
-        Integer listedCount) {
+public record TweetStats(
+) {
 }

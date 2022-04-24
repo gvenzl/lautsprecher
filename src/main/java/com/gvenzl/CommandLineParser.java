@@ -37,6 +37,8 @@ public class CommandLineParser {
 
     private final String TWITTER_API_KEY = "-twitterapikey";
     private final String TWITTER_API_SECRET = "-twitterapikeysecret";
+    private final String TWITTER_ACCESS_TOKEN = "-twitteraccesstoken";
+    private final String TWITTER_ACCESS_TOKEN_SECRET = "-twitteraccesstokensecret";
     private final String TWITTER_USER_ID = "-twitteruserid";
 
     private boolean configuration = false;
@@ -51,6 +53,8 @@ public class CommandLineParser {
 
     private String twitterApiKey = "";
     private String twitterApiKeySecret = "";
+    private String twitterAccessToken = "";
+    private String twitterAccessTokenSecret = "";
     private String twitterUserId = "";
 
     public void parse(String[] args) {
@@ -85,6 +89,12 @@ public class CommandLineParser {
                 }
                 case TWITTER_API_SECRET -> {
                     twitterApiKeySecret = args[++i];
+                }
+                case TWITTER_ACCESS_TOKEN -> {
+                    twitterAccessToken = args[++i];
+                }
+                case TWITTER_ACCESS_TOKEN_SECRET -> {
+                    twitterAccessTokenSecret = args[++i];
                 }
                 case TWITTER_USER_ID -> {
                     twitterUserId = args[++i];
@@ -146,6 +156,14 @@ public class CommandLineParser {
 
     public String getTwitterApiKeySecret() {
         return twitterApiKeySecret;
+    }
+
+    public String getTwitterAccessToken() {
+        return twitterAccessToken;
+    }
+
+    public String getTwitterAccessTokenSecret() {
+        return twitterAccessTokenSecret;
     }
 
     public String getTwitterUserId() {

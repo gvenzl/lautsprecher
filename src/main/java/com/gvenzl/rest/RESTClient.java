@@ -22,9 +22,6 @@
 
 package com.gvenzl.rest;
 
-import com.gvenzl.oauth.SimpleOAuth1;
-import com.gvenzl.oauth.SimpleOAuth2;
-
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -49,50 +46,43 @@ public class RESTClient {
     private final HashMap<String, String> headers = new HashMap<>();
 
     /**
-     * OAuth1 client for OAuth1 calls
+     * Sets basic authentication headers.
+     * @param username The username for basic authentication.
+     * @param password The password for basic authentication.
      */
-    private SimpleOAuth1 oauth1Client;
-    /**
-     * OAuth2 client for OAuth2 calls
-     */
-    private SimpleOAuth2 oAuth2Client;
-
-//    public RESTClient(SimpleOAuth1 oAuth1) {
-//        oauth1Client = oAuth1;
-//    }
-//
-//    public RESTClient(SimpleOAuth2 oAuth2) {
-//        oAuth2Client = oAuth2;
-//    }
-//
-//    public RESTClient(SimpleOAuth1 oAuth1, SimpleOAuth2 oAuth2) {
-//        oauth1Client = oAuth1;
-//        oAuth2Client = oAuth2;
-//    }
-
     public void setBasicAuthorization(String username, String password) {
         headers.put("Authorization",
                 "Basic " + Base64.getEncoder().encodeToString((username + ":" + password).getBytes()));
         headers.put("Content-Type", "application/x-www-form-urlencoded");
     }
 
-    public void setBearerToken(String token) {
-        headers.put("Authorization", "Bearer " + token);
-        headers.put("Content-Type", "application/json");
-    }
-
+    /**
+     * Sets an additional header for the request.
+     * @param key the header key.
+     * @param value the header value.
+     */
     public void setHeader(String key, String value) {
         headers.put(key, value);
     }
 
+    /**
+     * Resets the headers between request.
+     */
     public void resetHeaders() {
         headers.clear();
     }
 
+    /**
+     * Sends a GET request.
+     * @param uri the URI to request.
+     * @return The result of the GET request.
+     * @throws IOException if an error occurs during the request.
+     * @throws InterruptedException if the request gets interrupted.
+     */
     public HttpResponse<String> get(String uri) throws IOException, InterruptedException {
-        HttpRequest.Builder httpBuilder = buildRequest(uri);
-        httpBuilder.GET();
-        return send(httpBuilder.build());
+        HttpResponse<String> result = send(buildRequest(uri).GET().build());
+        resetHeaders();
+        return result;
     }
 
     public HttpResponse<String> post(String uri, String body) throws IOException, InterruptedException {
