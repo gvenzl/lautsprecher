@@ -22,7 +22,7 @@
 
 package com.gvenzl.database;
 
-import com.gvenzl.social.SocialPlatforms;
+import com.gvenzl.social.SocialPlatform;
 import com.gvenzl.social.twitter.stats.user.UserStats;
 
 import java.sql.Connection;
@@ -36,19 +36,19 @@ public abstract class Database {
 
     public void storeTwitterCredentials(String userId, String apiKey, String apiKeySecret,
                                         String accessToken, String accessTokenSecret) throws SQLException {
-        storeSocialCredentials(SocialPlatforms.TWITTER, userId, apiKey, apiKeySecret, accessToken, accessTokenSecret);
+        storeSocialCredentials(SocialPlatform.TWITTER, userId, apiKey, apiKeySecret, accessToken, accessTokenSecret);
     }
 
     public void storeTwitterBearerToken(String bearerToken) throws SQLException {
         var stmt =
                 conn.prepareStatement("UPDATE platforms SET bearer_token=? WHERE name=?");
         stmt.setString(1, bearerToken);
-        stmt.setString(2, SocialPlatforms.TWITTER.getKey());
+        stmt.setString(2, SocialPlatform.TWITTER.getKey());
         stmt.executeUpdate();
         conn.commit();
     }
 
-    private void storeSocialCredentials(SocialPlatforms platforms, String userId, String apiKey, String apiKeySecret,
+    private void storeSocialCredentials(SocialPlatform platforms, String userId, String apiKey, String apiKeySecret,
                                         String accesssToken, String accessTokenSecret) throws SQLException {
         var stmt =
                 conn.prepareStatement(
@@ -59,7 +59,7 @@ public abstract class Database {
         stmt.setString(3, apiKeySecret);
         stmt.setString(4, accesssToken);
         stmt.setString(5, accessTokenSecret);
-        stmt.setString(6, SocialPlatforms.TWITTER.getKey());
+        stmt.setString(6, SocialPlatform.TWITTER.getKey());
         stmt.executeUpdate();
         conn.commit();
     }

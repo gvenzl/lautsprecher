@@ -22,16 +22,23 @@
 
 package com.gvenzl.social.twitter;
 
+import com.gvenzl.oauth.LogLevel;
 import com.gvenzl.oauth.SimpleOAuth1;
 import com.gvenzl.oauth.SimpleOAuth2;
 import com.gvenzl.rest.RESTClient;
+import com.gvenzl.social.twitter.media.Media;
+import com.gvenzl.social.twitter.media.MediaCategory;
 import com.gvenzl.social.twitter.stats.user.UserStats;
+import com.gvenzl.utils.StringSplitter;
 import org.json.JSONObject;
 
 import java.io.IOException;
 import java.math.BigInteger;
+import java.net.URLEncoder;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.time.*;
+import java.util.Base64;
 
 public class TwitterClient {
 
@@ -43,9 +50,6 @@ public class TwitterClient {
     private final String accessToken;
     private final String accessTokenSecret;
     private final String bearerToken;
-
-    private final static String BASE_URL = "https://api.twitter.com";
-    private final static String API_VERSION = "2";
 
     /**
      * Creates a new Twitter Client.
@@ -66,7 +70,8 @@ public class TwitterClient {
         this.accessTokenSecret = accessTokenSecret;
 
         oAuth1 = new SimpleOAuth1(consumerKey, consumerKeySecret, accessToken, accessTokenSecret);
-        oAuth2 = new SimpleOAuth2(consumerKey, consumerKeySecret, BASE_URL + "/oauth2/token");
+        oAuth1.setLogLevel(LogLevel.DEBUG);
+        oAuth2 = new SimpleOAuth2(consumerKey, consumerKeySecret, "https://api.twitter.com/oauth2/token");
         bearerToken = oAuth2.getBearerToken();
     }
 
@@ -165,7 +170,7 @@ public class TwitterClient {
         tweet.getPublicMetrics().setQuoteCount(tw.getInt("quote_count"));
         tweet.getPublicMetrics().setRetweetCount(tw.getInt("retweet_count"));
 
-        // Get other metrics if OAuth1 is available (OAuth2 not supported by the API
+        // Get other metrics if OAuth1 is available (OAuth2 not supported by the API)
         // and the tweet is less than 30 days old.
         // Metrics will no longer be available for tweets older than 30 days.
         if (null != oAuth1) {
@@ -240,17 +245,37 @@ public class TwitterClient {
      * @return a new Twitter object directly fetched after its creation.
      */
     public Tweet postTweet(String text) throws IOException, InterruptedException {
+        return postTweet(text, null);
+    }
+
+    /**
+     * Posts a new tweet on Twitter.
+     * @param text the text of the tweet.
+     * @param media optional media to attach to the tweet.
+     * @return a new Twitter object directly fetched after its creation.
+     */
+    public Tweet postTweet(String text, Media[] media) throws IOException, InterruptedException {
 
         HttpResponse<String> httpResult;
+        JSONObject tweet = new JSONObject();
         JSONObject response;
 
         // https://api.twitter.com/2/tweets
         final String baseUrl = "https://api.twitter.com/2/tweets";
-        String payload = String.format("{\"text\": \"%s\"}", text);
+
+        tweet.put("text", text);
+
+        if (null != media) {
+            JSONObject mediaIds = new JSONObject();
+            for (Media m : media) {
+                mediaIds.append("media_ids", m.getId());
+            }
+            tweet.put("media", mediaIds);
+        }
 
         client.setHeader("Authorization", oAuth1.getOAuthHeader("POST", baseUrl));
-        client.setHeader("Content-type", "application/json");
-        httpResult = client.post(baseUrl, payload);
+        client.setHeader("Content-Type", "application/json");
+        httpResult = client.post(baseUrl, tweet.toString());
 
         if (httpResult.statusCode() >= 400) {
             throw new RuntimeException("Cannot post tweet: " + httpResult.toString());
@@ -258,5 +283,86 @@ public class TwitterClient {
 
         response = new JSONObject(httpResult.body()).getJSONObject("data");
         return getTweet(response.getString("id"));
+    }
+
+    public Media uploadMedia(byte[] media, String mimeType, MediaCategory mediaCategory) throws IOException, InterruptedException {
+
+        final String baseURL = "https://upload.twitter.com/1.1/media/upload.json";
+
+        Media twitterMedia = uploadMediaInit(baseURL, media.length, mimeType, mediaCategory);
+        uploadMediaAppend(baseURL, twitterMedia.getId(), media);
+        uploadMediaFinalize(baseURL, twitterMedia.getId());
+
+        return twitterMedia;
+    }
+
+    private Media uploadMediaInit(String baseURL, int totalLength, String mediaType, MediaCategory mediaCategory) throws IOException, InterruptedException {
+
+        HttpResponse<String> httpResult;
+        JSONObject response;
+
+        String body = "command=INIT&total_bytes=%d&media_category=%s&media_type=%s";
+
+        httpResult = client.post(
+                baseURL,
+                oAuth1.getOAuthHeader("POST", baseURL, body.formatted(totalLength, mediaCategory.getKey(), mediaType), true),
+                "application/x-www-form-urlencoded",
+                body.formatted(totalLength, mediaCategory.getKey(), URLEncoder.encode(mediaType, StandardCharsets.UTF_8))
+        );
+
+        if (httpResult.statusCode() >= 400) {
+            throw new RuntimeException("Cannot initiate media upload: " + httpResult.toString());
+        }
+
+        response = new JSONObject(httpResult.body());
+        if (response.has("media_id_string")) {
+            return new Media(response.getString("media_id_string"), mediaType, mediaCategory);
+        }
+        else {
+            throw new RuntimeException("Cannot retrieve media id: " + response.toString());
+        }
+    }
+
+    private void uploadMediaAppend(String baseURL, String mediaId, byte[] media) throws IOException, InterruptedException {
+
+        HttpResponse<String> httpResult;
+
+        RESTClient.MultiPart parts = client.new MultiPart();
+
+        parts.put("command", "APPEND");
+        parts.put("media_id", mediaId);
+
+        int oneMB = 1073741824;
+        String mediaBase64 = Base64.getEncoder().encodeToString(media);
+
+        int segmentIndex = 0;
+        for (String segment : StringSplitter.split(mediaBase64, oneMB)) {
+
+            parts.put("segment_index", String.valueOf(segmentIndex));
+            parts.put("media_data", segment);
+
+            httpResult = client.postMultiPart(baseURL, parts, "base64", oAuth1.getOAuthHeader("POST", baseURL, true));
+
+            if (httpResult.statusCode() >= 400) {
+                throw new RuntimeException("Cannot append media upload: " + httpResult.toString());
+            }
+            segmentIndex++;
+        }
+    }
+
+    private void uploadMediaFinalize(String url, String mediaId) throws IOException, InterruptedException {
+
+        HttpResponse<String> httpResult;
+        String body = "command=FINALIZE&media_id=%s";
+
+        httpResult = client.post(
+                url,
+                oAuth1.getOAuthHeader("POST", url, body.formatted(mediaId), true),
+                "application/x-www-form-urlencoded",
+                body.formatted(mediaId));
+
+        if (httpResult.statusCode() >= 400) {
+            throw new RuntimeException("Cannot finalize media upload: " + httpResult.toString());
+        }
     }
 }

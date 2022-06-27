@@ -29,6 +29,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.Base64;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 public class RESTClient {
@@ -75,9 +76,9 @@ public class RESTClient {
     /**
      * Sends a GET request.
      * @param uri the URI to request.
-     * @return The result of the GET request.
+     * @return the result of the GET request.
      * @throws IOException if an error occurs during the request.
-     * @throws InterruptedException if the request gets interrupted.
+     * @throws InterruptedException if the request was interrupted.
      */
     public HttpResponse<String> get(String uri) throws IOException, InterruptedException {
         HttpResponse<String> result = send(buildRequest(uri).GET().build());
@@ -85,6 +86,30 @@ public class RESTClient {
         return result;
     }
 
+    /**
+     * Sends a POST request.
+     * @param uri the URI to request.
+     * @param authorization the authorization string to use for the HTTP "Authorization" header.
+     * @param contentType the content type to use for the HTTP "Content-Type" header.
+     * @param body the body to post.
+     * @return the result of the POST request
+     * @throws IOException if any error occurs during the request.
+     * @throws InterruptedException if the request was interrupted.
+     */
+    public HttpResponse<String> post (String uri, String authorization, String contentType, String body)
+            throws IOException, InterruptedException {
+        headers.put("Authorization", authorization);
+        headers.put("Content-Type", contentType);
+        return post(uri, body);
+    }
+    /**
+     * Sends a POST request.
+     * @param uri the URI to request.
+     * @param body the body to post.
+     * @return the result of the POST request.
+     * @throws IOException if any error occurs during the request.
+     * @throws InterruptedException if the request was interrupted.
+     */
     public HttpResponse<String> post(String uri, String body) throws IOException, InterruptedException {
         HttpRequest.Builder httpBuilder = buildRequest(uri);
         httpBuilder.POST(HttpRequest.BodyPublishers.ofString(body));
@@ -106,4 +131,46 @@ public class RESTClient {
     private HttpResponse<String> send(HttpRequest request) throws IOException, InterruptedException {
         return client.send(request, HttpResponse.BodyHandlers.ofString());
     }
+
+    public HttpResponse<String> postMultiPart(String uri, MultiPart parts, String contentTransferEncoding, String authorization)
+            throws IOException, InterruptedException {
+
+        String boundary =  "==" + String.valueOf(parts.hashCode());
+
+        if (null != contentTransferEncoding) {
+            headers.put("Content-Transfer-Encoding", contentTransferEncoding);
+        }
+
+        StringBuilder bodyBuilder = new StringBuilder();
+
+        for (Map.Entry<String, String> part : parts.getParts().entrySet()) {
+            bodyBuilder.append("--" + boundary + "\r\n");
+            bodyBuilder.append("Content-Disposition: form-data; name=\"" + part.getKey() + "\"" + "\r\n");
+            bodyBuilder.append("\r\n");
+            bodyBuilder.append(part.getValue() + "\r\n");
+        }
+        bodyBuilder.append("--" + boundary + "--" + "\r\n");
+
+        return post(uri, authorization, "multipart/form-data; boundary=" + boundary, bodyBuilder.toString());
+    }
+
+    public class MultiPart {
+
+        @Override
+        public int hashCode() {
+            return parts.hashCode();
+        }
+
+        private LinkedHashMap<String, String> parts = new LinkedHashMap<>();
+
+        public void put (String key, String value) {
+            parts.put(key, value);
+        }
+
+        public LinkedHashMap<String, String> getParts() {
+            return parts;
+        }
+    }
+
 }
+

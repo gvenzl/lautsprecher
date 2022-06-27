@@ -22,13 +22,13 @@
 
 package com.gvenzl.social;
 
-public enum SocialPlatforms {
+public enum SocialPlatform {
     TWITTER("Twitter"),
     LINKEDIN("LinkedIn");
 
     private String key;
 
-    SocialPlatforms(String key) {
+    SocialPlatform(String key) {
         this.key = key;
     }
 

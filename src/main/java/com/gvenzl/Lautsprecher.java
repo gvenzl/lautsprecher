@@ -28,13 +28,16 @@ import com.gvenzl.database.Database;
 import com.gvenzl.database.DbType;
 import com.gvenzl.database.Platforms;
 import com.gvenzl.database.Sqlite;
-import com.gvenzl.social.SocialPlatforms;
-import com.gvenzl.social.twitter.TweetStats;
+import com.gvenzl.social.SocialPlatform;
+import com.gvenzl.social.twitter.Tweet;
 import com.gvenzl.social.twitter.TwitterClient;
-import com.gvenzl.social.twitter.TwitterUserStats;
+import com.gvenzl.social.twitter.media.Media;
+import com.gvenzl.social.twitter.media.MediaCategory;
+import com.gvenzl.social.twitter.stats.user.UserStats;
 
+import java.io.File;
 import java.io.IOException;
-import java.math.BigInteger;
+import java.nio.file.Files;
 
 public class Lautsprecher {
 
@@ -55,21 +58,33 @@ public class Lautsprecher {
             if (Config.getInstance().getDatabaseType().equalsIgnoreCase(DbType.SQLITE.toString())) {
                 Database db = Sqlite.getInstance();
                 db.openConnection("", "", "", "", Constants.DATABASE_NAME);
-                db.storeTwitterCredentials(parser.getTwitterUserId(), parser.getTwitterApiKey(), parser.getTwitterApiKeySecret());
+                db.storeTwitterCredentials(parser.getTwitterUserId(),
+                        parser.getTwitterApiKey(), parser.getTwitterApiKeySecret(),
+                        parser.getTwitterAccessToken(), parser.getTwitterAccessTokenSecret());
             }
         }
 
-        TwitterClient twitterClient;
-        Platforms twitterRecord = Sqlite.getInstance().getPlatform(SocialPlatforms.TWITTER.getKey());
-        if (twitterRecord.bearerToken() == null) {
-            twitterClient = new TwitterClient(twitterRecord.apiKey(), twitterRecord.apiSecret());
+        Platforms twitterRecord = Sqlite.getInstance().getPlatform(SocialPlatform.TWITTER.getKey());
+        TwitterClient twitterClient = new TwitterClient(twitterRecord.apiKey(), twitterRecord.apiSecret(),
+                twitterRecord.accessToken(), twitterRecord.accessTokenSecret());
+
+        if (!twitterRecord.bearerToken().equals(twitterClient.getBearerToken())) {
             Sqlite.getInstance().storeTwitterBearerToken(twitterClient.getBearerToken());
         }
-        else {
-            twitterClient = new TwitterClient(twitterRecord.bearerToken());
-        }
-        TwitterUserStats userStats = twitterClient.getUserStats("geraldvenzl");
-        TweetStats tweetStats = twitterClient.getTweetStats(new BigInteger("1146681372712607745"));
+
+        UserStats userStats = twitterClient.getUserStats("geraldvenzl");
+        Tweet tweet;
+        //Tweet tweet = twitterClient.getTweet("1515043888028815360");
+        //tweet = twitterClient.getTweet("1531879051807236096");
+        // Tweet tweet = twitterClient.postTweet("And we are back!");
+        Database db = Sqlite.getInstance();
+        db.storeTwitterUserStats(userStats);
+
+        File file = new File("/Users/geraldvenzl/Downloads/Austria for English Speakers.jpeg");
+        byte[] fileContent = Files.readAllBytes(file.toPath());
+
+        Media media = twitterClient.uploadMedia(fileContent, "image/jpeg", MediaCategory.TWEET_IMAGE);
+        twitterClient.postTweet("Austria for English Speakers", new Media[] { media });
     }
 
     private static void createConfig(CommandLineParser parser) throws ConfigCannotBeCreatedException, IOException {
