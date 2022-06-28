@@ -135,7 +135,7 @@ public class RESTClient {
     public HttpResponse<String> postMultiPart(String uri, MultiPart parts, String contentTransferEncoding, String authorization)
             throws IOException, InterruptedException {
 
-        String boundary =  "==" + String.valueOf(parts.hashCode());
+        String boundary =  "==" + parts.hashCode();
 
         if (null != contentTransferEncoding) {
             headers.put("Content-Transfer-Encoding", contentTransferEncoding);
@@ -144,12 +144,12 @@ public class RESTClient {
         StringBuilder bodyBuilder = new StringBuilder();
 
         for (Map.Entry<String, String> part : parts.getParts().entrySet()) {
-            bodyBuilder.append("--" + boundary + "\r\n");
-            bodyBuilder.append("Content-Disposition: form-data; name=\"" + part.getKey() + "\"" + "\r\n");
+            bodyBuilder.append("--").append(boundary).append("\r\n");
+            bodyBuilder.append("Content-Disposition: form-data; name=\"").append(part.getKey()).append("\"\r\n");
             bodyBuilder.append("\r\n");
-            bodyBuilder.append(part.getValue() + "\r\n");
+            bodyBuilder.append(part.getValue()).append("\r\n");
         }
-        bodyBuilder.append("--" + boundary + "--" + "\r\n");
+        bodyBuilder.append("--").append(boundary).append("--").append("\r\n");
 
         return post(uri, authorization, "multipart/form-data; boundary=" + boundary, bodyBuilder.toString());
     }
@@ -161,7 +161,7 @@ public class RESTClient {
             return parts.hashCode();
         }
 
-        private LinkedHashMap<String, String> parts = new LinkedHashMap<>();
+        private final LinkedHashMap<String, String> parts = new LinkedHashMap<>();
 
         public void put (String key, String value) {
             parts.put(key, value);
