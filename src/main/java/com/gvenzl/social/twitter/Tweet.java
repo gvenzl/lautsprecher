@@ -31,10 +31,10 @@ public class Tweet {
     private String authorId;
     private OffsetDateTime createdAt;
 
-    private NonPublicMetrics nonPublicMetrics;
-    private OrganicMetrics organicMetrics;
-    private PromotedMetrics promotedMetrics;
-    private PublicMetrics publicMetrics;
+    private final NonPublicMetrics nonPublicMetrics;
+    private final OrganicMetrics organicMetrics;
+    private final PromotedMetrics promotedMetrics;
+    private final PublicMetrics publicMetrics;
 
     public Tweet() {
         nonPublicMetrics = new NonPublicMetrics();
