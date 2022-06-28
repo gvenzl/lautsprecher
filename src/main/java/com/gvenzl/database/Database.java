@@ -23,7 +23,7 @@
 package com.gvenzl.database;
 
 import com.gvenzl.social.SocialPlatform;
-import com.gvenzl.social.twitter.stats.user.UserStats;
+import com.gvenzl.social.twitter.User;
 
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -83,17 +83,22 @@ public abstract class Database {
                 res.getString("bearer_token"));
     }
 
-    public void storeTwitterUserStats(UserStats userStats) throws SQLException {
+    /**
+     * Stores Twitter user and statds.
+     * @param user a @{@link User} object to persist.
+     * @throws SQLException any database error persisting the user stats.
+     */
+    public void storeTwitterUser(User user) throws SQLException {
         var sql = "INSERT INTO twitter_user_metrics (user_id, user_name, pull_tms, followers, following, tweets, listedCount)" +
                         " VALUES (?, ?, ?, ?, ?, ?, ?)";
         var stmt = conn.prepareStatement(sql);
-        stmt.setLong(1, userStats.userId().longValue());
-        stmt.setString(2, userStats.userName());
-        stmt.setObject(3, userStats.pull_tms());
-        stmt.setInt(4, userStats.followers());
-        stmt.setInt(5, userStats.following());
-        stmt.setInt(6, userStats.tweets());
-        stmt.setInt(7, userStats.listedCount());
+        stmt.setLong(1, user.userId().longValue());
+        stmt.setString(2, user.userName());
+        stmt.setObject(3, user.pull_tms());
+        stmt.setInt(4, user.followers());
+        stmt.setInt(5, user.following());
+        stmt.setInt(6, user.tweets());
+        stmt.setInt(7, user.listedCount());
         stmt.executeUpdate();
         conn.commit();
     }

@@ -31,13 +31,9 @@ import com.gvenzl.database.Sqlite;
 import com.gvenzl.social.SocialPlatform;
 import com.gvenzl.social.twitter.Tweet;
 import com.gvenzl.social.twitter.TwitterClient;
-import com.gvenzl.social.twitter.media.Media;
-import com.gvenzl.social.twitter.media.MediaCategory;
-import com.gvenzl.social.twitter.stats.user.UserStats;
+import com.gvenzl.social.twitter.User;
 
-import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
 
 public class Lautsprecher {
 
@@ -72,19 +68,19 @@ public class Lautsprecher {
             Sqlite.getInstance().storeTwitterBearerToken(twitterClient.getBearerToken());
         }
 
-        UserStats userStats = twitterClient.getUserStats("geraldvenzl");
+        User user = twitterClient.getUserStats("geraldvenzl");
         Tweet tweet;
         //Tweet tweet = twitterClient.getTweet("1515043888028815360");
         //tweet = twitterClient.getTweet("1531879051807236096");
         // Tweet tweet = twitterClient.postTweet("And we are back!");
         Database db = Sqlite.getInstance();
-        db.storeTwitterUserStats(userStats);
+        db.storeTwitterUser(user);
 
-        File file = new File("/Users/geraldvenzl/Downloads/Austria for English Speakers.jpeg");
-        byte[] fileContent = Files.readAllBytes(file.toPath());
+        //File file = new File("/Users/geraldvenzl/Downloads/Austria for English Speakers.jpeg");
+        //byte[] fileContent = Files.readAllBytes(file.toPath());
 
-        Media media = twitterClient.uploadMedia(fileContent, "image/jpeg", MediaCategory.TWEET_IMAGE);
-        twitterClient.postTweet("Austria for English Speakers", new Media[] { media });
+        //Media media = twitterClient.uploadMedia(fileContent, "image/jpeg", MediaCategory.TWEET_IMAGE);
+        //twitterClient.postTweet("#Austria for English Speakers", new Media[] { media });
     }
 
     private static void createConfig(CommandLineParser parser) throws ConfigCannotBeCreatedException, IOException {

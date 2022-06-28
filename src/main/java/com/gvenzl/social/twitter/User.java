@@ -1,7 +1,7 @@
 /*
- * Since: April 2022
+ * Since: June 2022
  * Author: gvenzl
- * Name: UserStats.java
+ * Name: User.java
  * Description:
  *
  * Copyright 2022 Gerald Venzl
@@ -20,12 +20,12 @@
  *
  */
 
-package com.gvenzl.social.twitter.stats.user;
+package com.gvenzl.social.twitter;
 
 import java.math.BigInteger;
 import java.time.LocalDateTime;
 
-public record UserStats (
+public record User(
         BigInteger userId,
         String userName,
         LocalDateTime pull_tms,
