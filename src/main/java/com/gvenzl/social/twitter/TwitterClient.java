@@ -43,7 +43,6 @@ public class TwitterClient {
     private final RESTClient client;
     private final SimpleOAuth1 oAuth1;
     private final SimpleOAuth2 oAuth2;
-    private final String bearerToken;
 
     /**
      * Creates a new Twitter Client.
@@ -61,7 +60,6 @@ public class TwitterClient {
 
         oAuth1 = new SimpleOAuth1(consumerKey, consumerKeySecret, accessToken, accessTokenSecret);
         oAuth2 = new SimpleOAuth2(consumerKey, consumerKeySecret, "https://api.twitter.com/oauth2/token");
-        bearerToken = oAuth2.getBearerToken();
     }
 
     /**
@@ -69,7 +67,7 @@ public class TwitterClient {
      * @return the bearer token.
      */
     public String getBearerToken() {
-        return bearerToken;
+        return oAuth2.getBearerToken();
     }
 
     public User getUserStats(String userName) throws IOException, InterruptedException {

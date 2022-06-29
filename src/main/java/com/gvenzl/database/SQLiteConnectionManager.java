@@ -1,8 +1,8 @@
 /*
- * Since: March 2022
+ * Since: June 2022
  * Author: gvenzl
- * Name: SqlitePersister.java
- * Description: Persists data in SQLite
+ * Name: SQLiteConnectionManager.java
+ * Description:
  *
  * Copyright 2022 Gerald Venzl
  *
@@ -25,25 +25,20 @@ package com.gvenzl.database;
 import com.gvenzl.config.Config;
 import com.gvenzl.config.ConfigCannotBeCreatedException;
 
+import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 
-public class Sqlite extends Database {
+public class SQLiteConnectionManager implements ConnectionManager {
 
-    private static Sqlite INSTANCE;
+    private Connection conn = null;
 
-    private Sqlite() {}
-
-    public static Sqlite getInstance() {
-        if(INSTANCE == null) {
-            INSTANCE = new Sqlite();
-        }
-        return INSTANCE;
-    }
-
-
-    @Override
-    public void openConnection(String username, String password, String host, String port, String dbname) throws SQLException {
+    /**
+     * Instantiates a new SQLiteConnectionManager object.
+     * @param dbname the name of the database that should be opened.
+     * @throws SQLException if an error occurs during connection establishment.
+     */
+    public SQLiteConnectionManager(String dbname) throws SQLException {
         try {
             String url = "jdbc:sqlite:" + Config.getInstance().getConfigDirectory() + "/" + dbname + ".db";
             conn = DriverManager.getConnection(url);
@@ -57,7 +52,12 @@ public class Sqlite extends Database {
     }
 
     @Override
-    boolean doesDataModelExist() throws SQLException {
+    public Connection getConnection() {
+        return conn;
+    }
+
+    @Override
+    public boolean doesDataModelExist() throws SQLException {
         boolean dmExists = false;
         final String TABLE_NAME = "platforms";
         var stmt = conn.prepareStatement("SELECT name FROM sqlite_master WHERE type='table' AND name=?");
@@ -67,10 +67,5 @@ public class Sqlite extends Database {
             dmExists = TABLE_NAME.equals(res.getString(1));
         }
         return dmExists;
-    }
-
-    @Override
-    void createDataModel() throws SQLException {
-        //TODO: implement method (including script reader)
     }
 }

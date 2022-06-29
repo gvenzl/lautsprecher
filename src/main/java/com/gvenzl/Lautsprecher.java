@@ -24,10 +24,10 @@ package com.gvenzl;
 
 import com.gvenzl.config.Config;
 import com.gvenzl.config.ConfigCannotBeCreatedException;
-import com.gvenzl.database.Database;
 import com.gvenzl.database.DbType;
 import com.gvenzl.database.Platforms;
-import com.gvenzl.database.Sqlite;
+import com.gvenzl.database.Repository;
+import com.gvenzl.database.SQLiteConnectionManager;
 import com.gvenzl.social.SocialPlatform;
 import com.gvenzl.social.twitter.Tweet;
 import com.gvenzl.social.twitter.TwitterClient;
@@ -52,20 +52,19 @@ public class Lautsprecher {
 
             // SQLite database
             if (Config.getInstance().getDatabaseType().equalsIgnoreCase(DbType.SQLITE.toString())) {
-                Database db = Sqlite.getInstance();
-                db.openConnection("", "", "", "", Constants.DATABASE_NAME);
-                db.storeTwitterCredentials(parser.getTwitterUserId(),
+                Repository repo = new Repository(new SQLiteConnectionManager(Constants.DATABASE_NAME).getConnection());
+                repo.storeTwitterCredentials(parser.getTwitterUserId(),
                         parser.getTwitterApiKey(), parser.getTwitterApiKeySecret(),
                         parser.getTwitterAccessToken(), parser.getTwitterAccessTokenSecret());
             }
         }
 
-        Platforms twitterRecord = Sqlite.getInstance().getPlatform(SocialPlatform.TWITTER.getKey());
+        Platforms twitterRecord = Repository.getInstance().getPlatform(SocialPlatform.TWITTER.getKey());
         TwitterClient twitterClient = new TwitterClient(twitterRecord.apiKey(), twitterRecord.apiSecret(),
                 twitterRecord.accessToken(), twitterRecord.accessTokenSecret());
 
         if (!twitterRecord.bearerToken().equals(twitterClient.getBearerToken())) {
-            Sqlite.getInstance().storeTwitterBearerToken(twitterClient.getBearerToken());
+            Repository.getInstance().storeTwitterBearerToken(twitterClient.getBearerToken());
         }
 
         User user = twitterClient.getUserStats("geraldvenzl");
@@ -73,7 +72,7 @@ public class Lautsprecher {
         //Tweet tweet = twitterClient.getTweet("1515043888028815360");
         //tweet = twitterClient.getTweet("1531879051807236096");
         // Tweet tweet = twitterClient.postTweet("And we are back!");
-        Database db = Sqlite.getInstance();
+        Repository db = Repository.getInstance();
         db.storeTwitterUser(user);
 
         //File file = new File("/Users/geraldvenzl/Downloads/Austria for English Speakers.jpeg");

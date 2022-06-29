@@ -1,8 +1,8 @@
 /*
  * Since: March 2022
  * Author: gvenzl
- * Name: Database.java
- * Description: The Database interacts with the database.
+ * Name: Repository.java
+ * Description: The Repository interacts with the database.
  *
  * Copyright 2022 Gerald Venzl
  *
@@ -28,14 +28,27 @@ import com.gvenzl.social.twitter.User;
 import java.sql.Connection;
 import java.sql.SQLException;
 
-public abstract class Database {
+public class Repository {
 
-    protected Connection conn;
+    private static Repository INSTANCE;
+    private Connection conn;
+    private Repository() {}
+    public static Repository getInstance() {
+        if(INSTANCE == null) {
+            INSTANCE = new Repository();
+        }
+        return INSTANCE;
+    }
 
-    public abstract void openConnection(String username, String password, String host, String port, String dbname) throws SQLException;
+
+    public Repository(Connection conn) {
+        this.conn = conn;
+        INSTANCE = this;
+    }
 
     public void storeTwitterCredentials(String userId, String apiKey, String apiKeySecret,
-                                        String accessToken, String accessTokenSecret) throws SQLException {
+                                        String accessToken, String accessTokenSecret)
+            throws SQLException {
         storeSocialCredentials(SocialPlatform.TWITTER, userId, apiKey, apiKeySecret, accessToken, accessTokenSecret);
     }
 
@@ -49,7 +62,8 @@ public abstract class Database {
     }
 
     private void storeSocialCredentials(SocialPlatform platforms, String userId, String apiKey, String apiKeySecret,
-                                        String accesssToken, String accessTokenSecret) throws SQLException {
+                                        String accesssToken, String accessTokenSecret)
+            throws SQLException {
         var stmt =
                 conn.prepareStatement(
                         "UPDATE platforms SET user_id=?, api_key=?, api_secret_key=?, access_token=?, access_token_secret=?" +
@@ -66,8 +80,8 @@ public abstract class Database {
 
     public Platforms getPlatform(String name) throws SQLException {
         var sql = "SELECT platform_id, name, user_id, api_key, api_secret_key," +
-                  " access_token, access_token_secret, bearer_token" +
-                  "   FROM platforms WHERE name = ?";
+                " access_token, access_token_secret, bearer_token" +
+                "   FROM platforms WHERE name = ?";
         var stmt = conn.prepareStatement(sql);
         stmt.setString(1, name);
         var res = stmt.executeQuery();
@@ -85,12 +99,13 @@ public abstract class Database {
 
     /**
      * Stores Twitter user and statds.
+     *
      * @param user a @{@link User} object to persist.
      * @throws SQLException any database error persisting the user stats.
      */
     public void storeTwitterUser(User user) throws SQLException {
         var sql = "INSERT INTO twitter_user_metrics (user_id, user_name, pull_tms, followers, following, tweets, listedCount)" +
-                        " VALUES (?, ?, ?, ?, ?, ?, ?)";
+                " VALUES (?, ?, ?, ?, ?, ?, ?)";
         var stmt = conn.prepareStatement(sql);
         stmt.setLong(1, user.userId().longValue());
         stmt.setString(2, user.userName());
@@ -102,8 +117,4 @@ public abstract class Database {
         stmt.executeUpdate();
         conn.commit();
     }
-
-    abstract boolean doesDataModelExist() throws SQLException;
-
-    abstract void createDataModel() throws SQLException;
 }
