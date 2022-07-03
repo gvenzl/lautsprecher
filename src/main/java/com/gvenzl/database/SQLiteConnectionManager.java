@@ -23,7 +23,7 @@
 package com.gvenzl.database;
 
 import com.gvenzl.config.Config;
-import com.gvenzl.config.ConfigCannotBeCreatedException;
+import com.gvenzl.config.ConfigIOException;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -31,21 +31,24 @@ import java.sql.SQLException;
 
 public class SQLiteConnectionManager implements ConnectionManager {
 
-    private Connection conn = null;
+    private final Connection conn;
 
     /**
      * Instantiates a new SQLiteConnectionManager object.
-     * @param dbname the name of the database that should be opened.
+     * @param dbName the name of the database that should be opened.
      * @throws SQLException if an error occurs during connection establishment.
      */
-    public SQLiteConnectionManager(String dbname) throws SQLException {
+    public SQLiteConnectionManager(String dbName) throws SQLException {
         try {
-            String url = "jdbc:sqlite:" + Config.getInstance().getConfigDirectory() + "/" + dbname + ".db";
-            conn = DriverManager.getConnection(url);
+            conn = DriverManager.getConnection(
+                    String.format("jdbc:sqlite:%s/%s.db",
+                            Config.getInstance().getConfigDirectory(),
+                            dbName
+                    )
+            );
             conn.setAutoCommit(false);
-
         }
-        catch (ConfigCannotBeCreatedException e) {
+        catch (ConfigIOException e) {
             e.printStackTrace(System.err);
             throw new SQLException("Cannot retrieve configuration.");
         }

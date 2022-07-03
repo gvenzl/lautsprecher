@@ -37,7 +37,7 @@ public final class Config {
     private static final Properties props = new Properties();
     private static File configFile = null;
 
-    private Config(String path) throws ConfigCannotBeCreatedException {
+    private Config(String path) throws ConfigIOException {
         if (path.isEmpty()) {
             path = System.getProperty("user.home");
         }
@@ -48,17 +48,19 @@ public final class Config {
 
             // Create lautsprecher home directory
             if (!configFile.getParentFile().mkdir()) {
-                throw new ConfigCannotBeCreatedException(String.format("Cannot create '%s' directory.", path));
+                throw new ConfigIOException(new ConfigCannotBeCreatedException(String.format("Cannot create '%s' directory.", path)));
             }
 
+            // If config file doesn't exist
             if (!configFile.exists()) {
                 try {
+                    // Create config file or throw error
                     if (!configFile.createNewFile()) {
-                        throw new ConfigCannotBeCreatedException(String.format("Cannot create '%s/%s' file.", path, Constants.CONFIG_FILE_NAME));
+                        throw new ConfigIOException(new ConfigCannotBeCreatedException(String.format("Cannot create '%s/%s' file.", path, Constants.CONFIG_FILE_NAME)));
                     }
                 }
                 catch (IOException e) {
-                    throw new ConfigCannotBeCreatedException(e);
+                    throw new ConfigIOException(e);
                 }
             }
             else {
@@ -66,20 +68,20 @@ public final class Config {
                     loadConfig();
                 }
                 catch (IOException e) {
-
+                    throw new ConfigIOException(new ConfigCannotBeOpenedException(e));
                 }
             }
         }
     }
 
-    public static Config getInstance() throws ConfigCannotBeCreatedException {
+    public static Config getInstance() throws ConfigIOException {
         if(INSTANCE == null) {
             INSTANCE = new Config("");
         }
         return INSTANCE;
     }
 
-    public static synchronized Config getInstance(String path) throws ConfigCannotBeCreatedException, IOException {
+    public static synchronized Config getInstance(String path) throws ConfigIOException {
 
         if(INSTANCE == null) {
             INSTANCE = new Config(path);

@@ -23,7 +23,7 @@
 package com.gvenzl.database;
 
 public enum DbType {
-    POSTGRES,
+    POSTGRESQL,
     SQLITE,
     ORACLE
 }

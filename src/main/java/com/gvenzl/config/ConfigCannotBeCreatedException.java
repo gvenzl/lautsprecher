@@ -22,13 +22,21 @@
 
 package com.gvenzl.config;
 
-public class ConfigCannotBeCreatedException extends Exception {
+import java.io.IOException;
 
-    public ConfigCannotBeCreatedException(String errorMessage) {
-        super(errorMessage);
+public class ConfigCannotBeCreatedException extends IOException {
+    public ConfigCannotBeCreatedException() {
     }
 
-    public ConfigCannotBeCreatedException(Exception e) {
-        super(e);
+    public ConfigCannotBeCreatedException(String message) {
+        super(message);
+    }
+
+    public ConfigCannotBeCreatedException(String message, Throwable cause) {
+        super(message, cause);
+    }
+
+    public ConfigCannotBeCreatedException(Throwable cause) {
+        super(cause);
     }
 }

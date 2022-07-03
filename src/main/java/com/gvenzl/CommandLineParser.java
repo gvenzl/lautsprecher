@@ -24,23 +24,27 @@ package com.gvenzl;
 
 public class CommandLineParser {
 
-    private final String CONFIG = "-config";
+    private final static String PUBLISHER = "-publisher";
+    private final static String ANALYZER = "-analyzer";
+    private final static String CONFIG = "-config";
 
-    private final String CONFIG_PATH = "-path";
+    private final static String CONFIG_PATH = "-path";
 
-    private final String DATABASE_TYPE = "-dbtype";
-    private final String DATABASE_HOST = "-dbhost";
-    private final String DATABASE_PORT = "-dbport";
-    private final String DATABASE_NAME = "-dbname";
-    private final String DATABASE_USER = "-dbuser";
-    private final String DATABASE_PASS = "-dbpass";
+    private final static String DATABASE_TYPE = "-dbtype";
+    private final static String DATABASE_HOST = "-dbhost";
+    private final static String DATABASE_PORT = "-dbport";
+    private final static String DATABASE_NAME = "-dbname";
+    private final static String DATABASE_USER = "-dbuser";
+    private final static String DATABASE_PASS = "-dbpass";
 
-    private final String TWITTER_API_KEY = "-twitterapikey";
-    private final String TWITTER_API_SECRET = "-twitterapikeysecret";
-    private final String TWITTER_ACCESS_TOKEN = "-twitteraccesstoken";
-    private final String TWITTER_ACCESS_TOKEN_SECRET = "-twitteraccesstokensecret";
-    private final String TWITTER_USER_ID = "-twitteruserid";
+    private final static String TWITTER_API_KEY = "-twitterapikey";
+    private final static String TWITTER_API_SECRET = "-twitterapikeysecret";
+    private final static String TWITTER_ACCESS_TOKEN = "-twitteraccesstoken";
+    private final static String TWITTER_ACCESS_TOKEN_SECRET = "-twitteraccesstokensecret";
+    private final static String TWITTER_USER_ID = "-twitteruserid";
 
+    private boolean publisher = false;
+    private boolean analyzer = false;
     private boolean configuration = false;
     private String configPath = "";
 
@@ -60,6 +64,12 @@ public class CommandLineParser {
     public void parse(String[] args) {
         for (int i=0; i<args.length; i++) {
             switch (args[i]) {
+                case PUBLISHER -> {
+                    publisher = true;
+                }
+                case ANALYZER -> {
+                    analyzer = true;
+                }
                 case CONFIG -> {
                     configuration = true;
                 }
@@ -118,7 +128,11 @@ public class CommandLineParser {
         System.out.println("    -twitterapikeysecret      Twitter API key secret.");
     }
 
-    public boolean hasConfiguration() {
+    public boolean isPublisher() { return publisher; }
+
+    public boolean isAnalyzer() { return analyzer; }
+
+    public boolean isConfiguration() {
         return configuration;
     }
 

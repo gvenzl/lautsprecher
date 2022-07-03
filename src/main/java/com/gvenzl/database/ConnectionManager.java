@@ -22,6 +22,10 @@
 
 package com.gvenzl.database;
 
+import com.gvenzl.Constants;
+import com.gvenzl.config.Config;
+import com.gvenzl.config.ConfigIOException;
+
 import java.sql.Connection;
 import java.sql.SQLException;
 
@@ -29,4 +33,24 @@ public interface ConnectionManager {
 
     Connection getConnection();
     boolean doesDataModelExist() throws SQLException;
+
+    static ConnectionManager getConnectionManager() throws SQLException, ConfigIOException {
+        return getConnectionManager(Config.getInstance().getDatabaseType());
+    }
+
+    static ConnectionManager getConnectionManager(String dbType) throws SQLException {
+        return getConnectionManager(DbType.valueOf(dbType));
+    }
+
+    static ConnectionManager getConnectionManager(DbType dbType) throws SQLException {
+        if (DbType.SQLITE == dbType) {
+            return new SQLiteConnectionManager(Constants.DATABASE_NAME);
+        }
+        else if (DbType.POSTGRESQL == dbType) {
+            return new PostgreSQLConnectionManager(Constants.DATABASE_NAME);
+        }
+        else {
+            return null;
+        }
+    }
 }
