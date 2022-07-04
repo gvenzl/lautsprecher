@@ -117,7 +117,7 @@ public class CommandLineParser {
         System.out.println("-config                       Stores configuration into configuration file.");
         System.out.println("    -path                     Path for configuration file (default $HOME).");
         System.out.println();
-        System.out.println("    -dbtype                   Database type [sqlite, postgres].");
+        System.out.println("    -dbtype                   Database type [sqlite, postgresql].");
         System.out.println("    -dbhost                   Database hostname.");
         System.out.println("    -dbport                   Database port.");
         System.out.println("    -dbname                   Database name");
@@ -126,6 +126,8 @@ public class CommandLineParser {
         System.out.println();
         System.out.println("    -twitterapikey            Twitter API key.");
         System.out.println("    -twitterapikeysecret      Twitter API key secret.");
+        System.out.println("    -twitteraccesstoken       Twitter Access token");
+        System.out.println("    -twitteraccesstokensecret Twitter Access token secret.");
     }
 
     public boolean isPublisher() { return publisher; }

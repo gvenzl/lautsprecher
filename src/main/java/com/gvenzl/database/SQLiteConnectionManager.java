@@ -35,15 +35,14 @@ public class SQLiteConnectionManager implements ConnectionManager {
 
     /**
      * Instantiates a new SQLiteConnectionManager object.
-     * @param dbName the name of the database that should be opened.
      * @throws SQLException if an error occurs during connection establishment.
      */
-    public SQLiteConnectionManager(String dbName) throws SQLException {
+    public SQLiteConnectionManager() throws SQLException {
         try {
             conn = DriverManager.getConnection(
                     String.format("jdbc:sqlite:%s/%s.db",
                             Config.getInstance().getConfigDirectory(),
-                            dbName
+                            Config.getInstance().getDatabaseName()
                     )
             );
             conn.setAutoCommit(false);

@@ -32,11 +32,11 @@ import java.sql.SQLException;
 public class PostgreSQLConnectionManager implements ConnectionManager {
 
     private final Connection conn;
-    public PostgreSQLConnectionManager(String dbName) throws SQLException {
+    public PostgreSQLConnectionManager() throws SQLException {
         try {
             Config config = Config.getInstance();
             conn = DriverManager.getConnection(
-                    String.format("jdbc:postgresql://%s:%s/%s?user=%s&password%s&ssl=true",
+                    String.format("jdbc:postgresql://%s:%s/%s?user=%s&password=%s",
                         config.getDatabaseHost(), config.getDatabasePort(), config.getDatabaseName(),
                         config.getDatabaseUser(), config.getDatabasePassword()
                     )
