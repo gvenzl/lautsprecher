@@ -23,9 +23,6 @@
 package com.gvenzl;
 
 public class Constants {
-
-    public static final String DATABASE_NAME = "lautsprecher";
     public static final String CONFIG_DIRECTORY = "lautsprecher";
     public static final String CONFIG_FILE_NAME = "config.properties";
-
 }
