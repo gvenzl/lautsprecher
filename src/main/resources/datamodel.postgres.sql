@@ -58,7 +58,7 @@ CREATE TABLE platforms
 (
   platform_id           NUMERIC        NOT NULL PRIMARY KEY,
   name                  VARCHAR(255)   NOT NULL,
-  user_id               VARCHAR(255)   NOT NULL,
+  user_id               VARCHAR(255),
   api_key               VARCHAR(255),
   api_secret_key        VARCHAR(255),
   access_token          VARCHAR(255),
@@ -66,7 +66,14 @@ CREATE TABLE platforms
   bearer_token          VARCHAR(255)
 );
 
-CREATE UNIQUE INDEX platform_uk_001 ON platforms (api_key, api_secret_key. bearer_token;
+CREATE UNIQUE INDEX platform_uk_001 ON platforms
+(
+  api_key,
+  api_secret_key,
+  access_token,
+  access_token_secret,
+  bearer_token
+);
 
 --
 -- posts_platforms: stores posts per platform relationship
