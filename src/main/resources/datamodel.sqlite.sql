@@ -3,9 +3,9 @@
 --
 CREATE TABLE posts
 (
-  post_id      NOT NULL PRIMARY KEY,
-  text         ,
-  created_at   NOT NULL
+  post_id      INTEGER        NOT NULL PRIMARY KEY AUTOINCREMENT,
+  text         VARCHAR(4000),
+  created_at   TIMESTAMP(0)   NOT NULL DEFAULT(DATETIME())
 );
 
 --
@@ -13,10 +13,10 @@ CREATE TABLE posts
 --
 CREATE TABLE media_types
 (
-  media_type_id    NOT NULL PRIMARY KEY,
-  mime_type        NOT NULL,
-  media_type       NOT NULL,
-  file_extension   NOT NULL,
+  media_type_id    INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  mime_type        VARCHAR(255) NOT NULL,
+  media_type       VARCHAR(255) NOT NULL,
+  file_extension   VARCHAR(6) NOT NULL,
   CONSTRAINT media_types_uk_001
      UNIQUE (mime_type, file_extension)
 );
@@ -26,9 +26,9 @@ CREATE TABLE media_types
 --
 CREATE TABLE media
 (
-  media_id        NOT NULL PRIMARY KEY,
-  media           NOT NULL,
-  media_type_id   ,
+  media_id        INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  media           BLOB    NOT NULL,
+  media_type_id   INTEGER,
   CONSTRAINT media_media_types_fk_001
      FOREIGN KEY (media_type_id)
        REFERENCES media_types (media_type_id)
@@ -39,8 +39,8 @@ CREATE TABLE media
 --
 CREATE TABLE posts_media
 (
-  post_id         NOT NULL,
-  media_id        NOT NULL,
+  post_id    INTEGER   NOT NULL,
+  media_id   INTEGER   NOT NULL,
   CONSTRAINT posts_media_posts_fk_001
      FOREIGN KEY (post_id)
         REFERENCES posts (post_id),
@@ -56,13 +56,13 @@ CREATE UNIQUE INDEX posts_media_pk ON posts_media (post_id, media_id);
 --
 CREATE TABLE platforms
 (
-  platform_id           NOT NULL PRIMARY KEY,
-  name                  NOT NULL,
-  user_id               ,
-  api_key               ,
-  api_secret_key        ,
-  access_token          ,
-  access_token_secret   ,
+  platform_id           INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  name                  VARCHAR(255)NOT NULL,
+  user_id               VARCHAR(255),
+  api_key               VARCHAR(255),
+  api_secret_key        VARCHAR(255),
+  access_token          VARCHAR(255),
+  access_token_secret   VARCHAR(255),
   bearer_token
 );
 
@@ -76,32 +76,17 @@ CREATE UNIQUE INDEX platform_uk_001 ON platforms
 );
 
 --
--- posts_platforms: stores posts per platform relationship
---
-CREATE TABLE posts_platforms
-(
-  post_id         NOT NULL,
-  platform_id     NOT NULL,
-  CONSTRAINT posts_platform_posts_fk_001
-     FOREIGN KEY (post_id)
-        REFERENCES posts (post_id),
-  CONSTRAINT post_platforms_platform_fk_002
-     FOREIGN KEY (platform_id)
-        REFERENCES platforms (platform_id)
-);
-
---
 -- twitter_user_metrics: stores user information from the platform
 --
 CREATE TABLE twitter_user_metrics
 (
-  user_id     NOT NULL,
-  user_name   NOT NULL,
-  pull_tms    NOT NULL,
-  followers   ,
-  following   ,
-  tweets      ,
-  listedCount
+  user_id     NUMERIC       NOT NULL,
+  user_name   VARCHAR(4000) NOT NULL,
+  pull_tms    TIMESTAMP(0)  NOT NULL,
+  followers   NUMERIC,
+  following   NUMERIC,
+  tweets      NUMERIC,
+  listedCount NUMERIC
 );
 
 --
@@ -109,19 +94,89 @@ CREATE TABLE twitter_user_metrics
 --
 CREATE TABLE time_units
 (
-  unit_id   NOT NULL PRIMARY KEY,
-  name      NOT NULL
+  unit_id   INTEGER     NOT NULL PRIMARY KEY AUTOINCREMENT,
+  name      VARCHAR(10) NOT NULL
 );
 
 --
 -- schedule: stores schedule information
 --
-CREATE TABLE schedule
+CREATE TABLE schedules
 (
-  schedule_id    NOT NULL PRIMARY KEY,
-  post_id        NOT NULL,
-  unit_id        NOT NULL,
-  CONSTRAINT schedule_time_units_fk_001
+  schedule_id    INTEGER    NOT NULL PRIMARY KEY AUTOINCREMENT,
+  post_id        INTEGER    NOT NULL,
+  schedule_tms   TIMESTAMP,
+  iteration      NUMERIC,
+  unit_id        NUMERIC,
+  CONSTRAINT schedules_time_units_fk_001
      FOREIGN KEY (unit_id)
         REFERENCES time_units (unit_id)
+  CONSTRAINT schedules_post_fk_002
+     FOREIGN KEY (post_id)
+        REFERENCES posts (post_id)
+);
+
+--
+-- schedules_platforms: stores schedule per platform relationship
+--
+CREATE TABLE schedules_platforms
+(
+  schedule_id   INTEGER   NOT NULL,
+  platform_id   INTEGER   NOT NULL,
+  CONSTRAINT schedules_platform_schedules_fk_001
+     FOREIGN KEY (schedule_id)
+        REFERENCES schedules (schedule_id),
+  CONSTRAINT schedules_platforms_platform_fk_002
+     FOREIGN KEY (platform_id)
+        REFERENCES platforms (platform_id)
+);
+
+--
+-- publications: stores a publication of a post
+--
+CREATE TABLE publications
+(
+  publication_id    INTEGER     NOT NULL PRIMARY KEY AUTOINCREMENT,
+  post_id           INTEGER     NOT NULL,
+  platform_id       INTEGER     NOT NULL,
+  publication_tms   TIMESTAMP   NOT NULL,
+  CONSTRAINT publications_posts_fk_001
+     FOREIGN KEY (post_id)
+        REFERENCES posts (post_id),
+  CONSTRAINT publications_platforms_fk_001
+     FOREIGN KEY (platform_id)
+        REFERENCES platforms (platform_id)
+);
+
+--
+-- tweet_metrics: contains tweet metrics
+--
+CREATE TABLE tweet_metrics
+(
+  tweet_id                         VARCHAR(50) NOT NULL,
+  publication_id                   BIGINT      NOT NULL,
+  pull_tms                         TIMESTAMP   NOT NULL,
+  public_retweet_count             BIGINT,
+  public_reply_count               BIGINT,
+  public_like_count                BIGINT,
+  public_quote_count               BIGINT,
+  non_public_impression_count      BIGINT,
+  non_public_url_link_clicks       BIGINT,
+  non_public_user_profile_clicks   BIGINT,
+  organic_impression_count         BIGINT,
+  organic_url_link_clicks          BIGINT,
+  organic_user_profile_clicks      BIGINT,
+  organic_retweet_count            BIGINT,
+  organic_reply_count              BIGINT,
+  organic_like_count               BIGINT,
+  promoted_impression_count        BIGINT,
+  promoted_url_link_clicks         BIGINT,
+  promoted_user_profile_clicks     BIGINT,
+  promoted_retweet_count           BIGINT,
+  promoted_reply_count             BIGINT,
+  promoted_like_count              BIGINT,
+  PRIMARY KEY (tweet_id, publication_id),
+  CONSTRAINT tweet_metrics_publications_fk_001
+     FOREIGN KEY (publication_id)
+        REFERENCES publications (publication_id)
 );
