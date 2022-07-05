@@ -60,7 +60,7 @@ CREATE TABLE platforms
   name                  VARCHAR(255)NOT NULL,
   user_id               VARCHAR(255),
   api_key               VARCHAR(255),
-  api_secret_key        VARCHAR(255),
+  api_key_secret        VARCHAR(255),
   access_token          VARCHAR(255),
   access_token_secret   VARCHAR(255),
   bearer_token
@@ -69,7 +69,7 @@ CREATE TABLE platforms
 CREATE UNIQUE INDEX platform_uk_001 ON platforms
 (
   api_key,
-  api_secret_key,
+  api_key_secret,
   access_token,
   access_token_secret,
   bearer_token
