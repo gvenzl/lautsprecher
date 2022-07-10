@@ -38,38 +38,40 @@ public final class Config {
     private static File configFile = null;
 
     private Config(String path) throws ConfigIOException {
+
+        // Default path is home directory
         if (path.isEmpty()) {
             path = System.getProperty("user.home");
         }
         configFile = new File(String.format("%s/%s/%s", path, Constants.CONFIG_DIRECTORY, Constants.CONFIG_FILE_NAME));
 
-        // lautsprecher directory doesn't exist
-        if (!configFile.getParentFile().exists()) {
+        // If config file doesn't exist
+        if (!configFile.exists()) {
 
-            // Create lautsprecher home directory
-            if (!configFile.getParentFile().mkdir()) {
-                throw new ConfigIOException(new ConfigCannotBeCreatedException(String.format("Cannot create '%s' directory.", path)));
+            // lautsprecher directory doesn't exist
+            if (!configFile.getParentFile().exists()) {
+
+                // Create lautsprecher home directory
+                if (!configFile.getParentFile().mkdir()) {
+                    throw new ConfigIOException(new ConfigCannotBeCreatedException(String.format("Cannot create '%s' directory.", path)));
+                }
             }
 
-            // If config file doesn't exist
-            if (!configFile.exists()) {
-                try {
-                    // Create config file or throw error
-                    if (!configFile.createNewFile()) {
-                        throw new ConfigIOException(new ConfigCannotBeCreatedException(String.format("Cannot create '%s/%s' file.", path, Constants.CONFIG_FILE_NAME)));
-                    }
+            try {
+                // Create config file or throw error
+                if (!configFile.createNewFile()) {
+                    throw new ConfigIOException(new ConfigCannotBeCreatedException(String.format("Cannot create '%s/%s' file.", path, Constants.CONFIG_FILE_NAME)));
                 }
-                catch (IOException e) {
-                    throw new ConfigIOException(e);
-                }
+            } catch (IOException e) {
+                throw new ConfigIOException(e);
             }
-            else {
-                try {
-                    loadConfig();
-                }
-                catch (IOException e) {
-                    throw new ConfigIOException(new ConfigCannotBeOpenedException(e));
-                }
+        }
+        else {
+            try {
+                loadConfig();
+            }
+            catch (IOException e) {
+                throw new ConfigIOException(new ConfigCannotBeOpenedException(e));
             }
         }
     }
