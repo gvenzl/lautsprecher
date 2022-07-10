@@ -2,7 +2,7 @@
  * Since: May 2022
  * Author: gvenzl
  * Name: Media.java
- * Description:
+ * Description: Represents a Twitter Media object.
  *
  * Copyright 2022 Gerald Venzl
  *
@@ -24,11 +24,10 @@ package com.gvenzl.social.twitter.media;
 
 public class Media {
 
-    private final String id;
+    private String id;
     private final String mimeType;
     private final MediaCategory mediaCategory;
     private byte[] content;
-
 
     public Media(String id, String mimeType) {
         this.id = id;
@@ -42,9 +41,18 @@ public class Media {
         this.mediaCategory = mediaCategory;
     }
 
-    public String getId() { return id; }
-    public String getMimeType() { return mimeType; }
+    public Media(byte[] content, String mimeType, MediaCategory mediaCategory) {
+        this.content = content;
+        this.mimeType = mimeType;
+        this.mediaCategory = mediaCategory;
 
+    }
+
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
+    public String getMimeType() { return mimeType; }
+    public MediaCategory getMediaCategory() { return mediaCategory; }
+    public byte[] getContent() { return content; }
     public void setContent(byte[] content) {
         this.content = content;
     }

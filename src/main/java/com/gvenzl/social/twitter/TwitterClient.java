@@ -36,7 +36,9 @@ import java.net.URLEncoder;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.*;
+import java.util.ArrayList;
 import java.util.Base64;
+import java.util.List;
 
 public class TwitterClient {
 
@@ -68,6 +70,20 @@ public class TwitterClient {
      */
     public String getBearerToken() {
         return oAuth2.getBearerToken();
+    }
+
+    public MediaCategory getMediaCategoryFromMimeType(String mimeType) {
+
+        if (mimeType.equals("image/gif")) {
+            return MediaCategory.TWEET_GIF;
+        }
+        else if (mimeType.startsWith("image")) {
+            return MediaCategory.TWEET_IMAGE;
+        }
+        else if (mimeType.startsWith("video")) {
+            return MediaCategory.TWEET_VIDEO;
+        }
+        else return MediaCategory.TWEET_IMAGE;
     }
 
     public User getUserStats(String userName) throws IOException, InterruptedException {
@@ -113,14 +129,12 @@ public class TwitterClient {
         // https://api.twitter.com/2/tweets?ids=N,N,N
         final String baseUrl = "https://api.twitter.com/2/tweets/" + id;
 
-        final String tweetFields = "tweet.fields=author_id,created_at,id,text";
-        final String publicMetrics = "tweet.fields=public_metrics";
-        final String nonPublicMetrics = "tweet.fields=non_public_metrics";
-        final String organicMetrics = "tweet.fields=organic_metrics";
-        final String promotedMetrics = "tweet.fields=promoted_metrics";
+        final String publicTweetParams = "tweet.fields=author_id,created_at,id,text,public_metrics";
+        final String authorizedTweetParams = "tweet.fields=non_public_metrics,organic_metrics";
+        final String promotedTweetParam = "tweet.fields=promoted_metrics";
 
         // Retrieve tweet
-        String url = baseUrl + "?" + tweetFields;
+        String url = baseUrl + "?" + publicTweetParams;
         client.setHeader("Authorization", oAuth2.getBearerAuthString());
         httpResult = client.get(url);
 
@@ -142,21 +156,13 @@ public class TwitterClient {
         );
         tweet.setAuthorId(tw.getString("author_id"));
 
-        // Retrieve public metrics
-        url = baseUrl + "?" + publicMetrics;
-        client.setHeader("Authorization", oAuth2.getBearerAuthString());
-        httpResult = client.get(url);
+        // Public metrics
 
-        if (httpResult.statusCode() >= 400) {
-            throw new RuntimeException("Cannot retrieve public tweet public metrics: " + httpResult.toString());
-        }
-
-        // Retrieve public metrics
-        tw = new JSONObject(httpResult.body()).getJSONObject("data").getJSONObject("public_metrics");
-        tweet.getPublicMetrics().setLikeCount(tw.getInt("like_count"));
-        tweet.getPublicMetrics().setReplyCount(tw.getInt("reply_count"));
-        tweet.getPublicMetrics().setQuoteCount(tw.getInt("quote_count"));
-        tweet.getPublicMetrics().setRetweetCount(tw.getInt("retweet_count"));
+        JSONObject publicMetrics = tw.getJSONObject("public_metrics");
+        tweet.getPublicMetrics().setLikeCount(publicMetrics.getInt("like_count"));
+        tweet.getPublicMetrics().setReplyCount(publicMetrics.getInt("reply_count"));
+        tweet.getPublicMetrics().setQuoteCount(publicMetrics.getInt("quote_count"));
+        tweet.getPublicMetrics().setRetweetCount(publicMetrics.getInt("retweet_count"));
 
         // Get other metrics if OAuth1 is available (OAuth2 not supported by the API)
         // and the tweet is less than 30 days old.
@@ -166,60 +172,56 @@ public class TwitterClient {
             if (tweet.getCreatedAt().isAfter(OffsetDateTime.now(ZoneId.of("UTC")).minusDays(30))) {
 
                 // Retrieve organic metrics
-                url = baseUrl + "?" + organicMetrics;
+                url = baseUrl + "?" + authorizedTweetParams;
                 client.setHeader("Authorization", oAuth1.getOAuthHeader("GET", url));
                 httpResult = client.get(url);
 
                 if (httpResult.statusCode() >= 400) {
-                    throw new RuntimeException("Cannot retrieve public tweet organic metrics: " + httpResult.toString());
+                    throw new RuntimeException("Cannot retrieve tweet organic metrics: " + httpResult.toString());
                 }
 
-                tw = new JSONObject(httpResult.body()).getJSONObject("data").getJSONObject("organic_metrics");
-                tweet.getOrganicMetrics().setImpressionCount(tw.getInt("impression_count"));
-                tweet.getOrganicMetrics().setLikeCount(tw.getInt("like_count"));
-                tweet.getOrganicMetrics().setReplyCount(tw.getInt("reply_count"));
-                tweet.getOrganicMetrics().setRetweetCount(tw.getInt("retweet_count"));
+                tw = new JSONObject(httpResult.body()).getJSONObject("data");
+                JSONObject organicMetrics = tw.getJSONObject("organic_metrics");
+                Tweet.OrganicMetrics tweetOrganicMetrics = tweet.addOrganicMetrics();
+                tweetOrganicMetrics.setImpressionCount(organicMetrics.getInt("impression_count"));
+                tweetOrganicMetrics.setLikeCount(organicMetrics.getInt("like_count"));
+                tweetOrganicMetrics.setReplyCount(organicMetrics.getInt("reply_count"));
+                tweetOrganicMetrics.setRetweetCount(organicMetrics.getInt("retweet_count"));
                 if (tw.has("url_link_clicks")) {
-                    tweet.getOrganicMetrics().setUrlLinkClicks(tw.getInt("url_link_clicks"));
+                    tweetOrganicMetrics.setUrlLinkClicks(organicMetrics.getInt("url_link_clicks"));
                 }
-                tweet.getOrganicMetrics().setUserProfileClicks(tw.getInt("user_profile_clicks"));
+                tweetOrganicMetrics.setUserProfileClicks(organicMetrics.getInt("user_profile_clicks"));
 
-                // Retrieve non-public metrics
-                url = baseUrl + "?" + nonPublicMetrics;
-                client.setHeader("Authorization", oAuth1.getOAuthHeader("GET", url));
-                httpResult = client.get(url);
-
-                if (httpResult.statusCode() >= 400) {
-                    throw new RuntimeException("Cannot retrieve public tweet non-public metrics: " + httpResult.toString());
-                }
-
-                tw = new JSONObject(httpResult.body()).getJSONObject("data").getJSONObject("non_public_metrics");
-                tweet.getNonPublicMetrics().setImpressionCount(tw.getInt("impression_count"));
+                JSONObject nonPublicMetrics = tw.getJSONObject("non_public_metrics");
+                Tweet.NonPublicMetrics tweetNonPublicMetrics = tweet.addNonPublicMetrics();
+                tweetNonPublicMetrics.setImpressionCount(nonPublicMetrics.getInt("impression_count"));
                 if (tw.has("url_link_clicks")) {
-                    tweet.getNonPublicMetrics().setUrlLinkClicks(tw.getInt("url_link_clicks"));
+                    tweetNonPublicMetrics.setUrlLinkClicks(nonPublicMetrics.getInt("url_link_clicks"));
                 }
-                tweet.getNonPublicMetrics().setUserProfileClicks(tw.getInt("user_profile_clicks"));
+                tweetNonPublicMetrics.setUserProfileClicks(nonPublicMetrics.getInt("user_profile_clicks"));
 
                 // Retrieve promoted metrics
-                url = baseUrl + "?" + promotedMetrics;
+                url = baseUrl + "?" + promotedTweetParam;
                 client.setHeader("Authorization", oAuth1.getOAuthHeader("GET", url));
                 httpResult = client.get(url);
 
                 if (httpResult.statusCode() >= 400) {
-                    throw new RuntimeException("Cannot retrieve public tweet promoted metrics: " + httpResult.toString());
+                    throw new RuntimeException("Cannot retrieve tweet promoted metrics: " + httpResult.toString());
                 }
 
                 tw = new JSONObject(httpResult.body());
+                // If tweet was not promoted, this will return false.
                 if (tw.has("data")) {
                     tw = tw.getJSONObject("data").getJSONObject("promoted_metrics");
-                    tweet.getPromotedMetrics().setImpressionCount(tw.getInt("impression_count"));
-                    tweet.getPromotedMetrics().setLikeCount(tw.getInt("like_count"));
-                    tweet.getPromotedMetrics().setReplyCount(tw.getInt("reply_count"));
-                    tweet.getPromotedMetrics().setRetweetCount(tw.getInt("retweet_count"));
+                    Tweet.PromotedMetrics promotedMetrics = tweet.addPromotedMetrics();
+                    promotedMetrics.setImpressionCount(tw.getInt("impression_count"));
+                    promotedMetrics.setLikeCount(tw.getInt("like_count"));
+                    promotedMetrics.setReplyCount(tw.getInt("reply_count"));
+                    promotedMetrics.setRetweetCount(tw.getInt("retweet_count"));
                     if (tw.has("url_link_clicks")) {
-                        tweet.getPromotedMetrics().setUrlLinkClicks(tw.getInt("url_link_clicks"));
+                        promotedMetrics.setUrlLinkClicks(tw.getInt("url_link_clicks"));
                     }
-                    tweet.getPromotedMetrics().setUserProfileClicks(tw.getInt("user_profile_clicks"));
+                    promotedMetrics.setUserProfileClicks(tw.getInt("user_profile_clicks"));
                 }
             }
         }
@@ -236,13 +238,25 @@ public class TwitterClient {
         return postTweet(text, null);
     }
 
+    public Tweet postTweetWithMedia(String text, List<Media> media) throws IOException, InterruptedException {
+        ArrayList<Media> tweetMedias = new ArrayList<>(4);
+
+        // Upload media to Twitter and store Twitter ID.
+        for (Media m : media) {
+            m.setId(uploadMedia(m));
+        }
+
+        // Post tweet with uploaded media.
+        return postTweet(text, media);
+    }
+
     /**
      * Posts a new tweet on Twitter.
      * @param text the text of the tweet.
-     * @param media optional media to attach to the tweet.
+     * @param media optional, already uploaded media to attach to the tweet.
      * @return a new Twitter object directly fetched after its creation.
      */
-    public Tweet postTweet(String text, Media[] media) throws IOException, InterruptedException {
+    public Tweet postTweet(String text, List<Media> media) throws IOException, InterruptedException {
 
         HttpResponse<String> httpResult;
         JSONObject tweet = new JSONObject();
@@ -274,6 +288,26 @@ public class TwitterClient {
         return getTweet(response.getString("id"));
     }
 
+    /**
+     * Uploads a new Media to Twitter and returns a Twitter {@link Media} object.
+     * @param media the {@link Media} object to upload to Twitter.
+     * @return the Twitter Media ID.
+     * @throws IOException any IO error that occurred during the upload.
+     * @throws InterruptedException any interruption that occurred during the upload.
+     */
+    public String uploadMedia(Media media) throws IOException, InterruptedException {
+        return uploadMedia(media.getContent(), media.getMimeType(), media.getMediaCategory()).getId();
+    }
+
+    /**
+     * Uploads a new Media to Twitter and returns a Twitter {@link Media} object.
+     * @param media the bytes of the media to upload.
+     * @param mimeType the mime type of the media.
+     * @param mediaCategory the Twitter media category.
+     * @return a new Twitter {@link Media} object.
+     * @throws IOException any IO error that occurred during the upload.
+     * @throws InterruptedException any interruption that occurred during the upload.
+     */
     public Media uploadMedia(byte[] media, String mimeType, MediaCategory mediaCategory) throws IOException, InterruptedException {
 
         final String baseURL = "https://upload.twitter.com/1.1/media/upload.json";

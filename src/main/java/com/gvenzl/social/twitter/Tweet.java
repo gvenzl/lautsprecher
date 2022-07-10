@@ -2,7 +2,7 @@
  * Since: April 2022
  * Author: gvenzl
  * Name: Tweet.java
- * Description: The tweet object.
+ * Description: Represents a Twitter Tweet object.
  *
  * Copyright 2022 Gerald Venzl
  *
@@ -31,15 +31,15 @@ public class Tweet {
     private String authorId;
     private OffsetDateTime createdAt;
 
-    private final NonPublicMetrics nonPublicMetrics;
-    private final OrganicMetrics organicMetrics;
-    private final PromotedMetrics promotedMetrics;
     private final PublicMetrics publicMetrics;
+    private NonPublicMetrics nonPublicMetrics;
+    private boolean hasNonPublicMetrics = false;
+    private OrganicMetrics organicMetrics;
+    private boolean hasOrganicMetrics = false;
+    private PromotedMetrics promotedMetrics;
+    private boolean hasPromotedMetrics = false;
 
     public Tweet() {
-        nonPublicMetrics = new NonPublicMetrics();
-        organicMetrics = new OrganicMetrics();
-        promotedMetrics = new PromotedMetrics();
         publicMetrics = new PublicMetrics();
     }
 
@@ -75,7 +75,29 @@ public class Tweet {
         this.createdAt = createdAt;
     }
 
+    public NonPublicMetrics addNonPublicMetrics() {
+        nonPublicMetrics = new NonPublicMetrics();
+        hasNonPublicMetrics = true;
+        return nonPublicMetrics;
+    }
 
+    public boolean hasNonPublicMetrics() { return hasNonPublicMetrics; }
+
+    public OrganicMetrics addOrganicMetrics() {
+        organicMetrics = new OrganicMetrics();
+        hasOrganicMetrics = true;
+        return organicMetrics;
+    }
+
+    public boolean hasOrganicMetrics() { return hasOrganicMetrics; }
+
+    public PromotedMetrics addPromotedMetrics() {
+        promotedMetrics = new PromotedMetrics();
+        hasOrganicMetrics = true;
+        return promotedMetrics;
+    }
+
+    public boolean hasPromotedMetrics() { return hasPromotedMetrics; }
 
     public class PublicMetrics {
         Integer retweetCount;
@@ -122,6 +144,7 @@ public class Tweet {
         private Integer impressionCount;
         private Integer urlLinkClicks;
         private Integer userProfileClicks;
+        boolean hasURL = false;
 
         public Integer getImpressionCount() {
             return impressionCount;
@@ -136,6 +159,7 @@ public class Tweet {
         }
 
         public void setUrlLinkClicks(Integer urlLinkClicks) {
+            this.hasURL = true;
             this.urlLinkClicks = urlLinkClicks;
         }
 
@@ -146,6 +170,9 @@ public class Tweet {
         public void setUserProfileClicks(Integer userProfileClicks) {
             this.userProfileClicks = userProfileClicks;
         }
+
+        public boolean hasURL()  { return hasURL; }
+
     }
 
     public class OrganicMetrics {
@@ -156,6 +183,7 @@ public class Tweet {
         private Integer retweetCount;
         private Integer urlLinkClicks;
         private Integer userProfileClicks;
+        boolean hasURL = false;
 
         public Integer getImpressionCount() {
             return impressionCount;
@@ -194,6 +222,7 @@ public class Tweet {
         }
 
         public void setUrlLinkClicks(Integer urlLinkClicks) {
+            this.hasURL = true;
             this.urlLinkClicks = urlLinkClicks;
         }
 
@@ -204,6 +233,8 @@ public class Tweet {
         public void setUserProfileClicks(Integer userProfileClicks) {
             this.userProfileClicks = userProfileClicks;
         }
+
+        public boolean hasURL() { return hasURL; }
     }
 
     public class PromotedMetrics {
@@ -214,6 +245,7 @@ public class Tweet {
         private Integer retweetCount;
         private Integer urlLinkClicks;
         private Integer userProfileClicks;
+        boolean hasURL = false;
 
         public Integer getImpressionCount() {
             return impressionCount;
@@ -252,6 +284,7 @@ public class Tweet {
         }
 
         public void setUrlLinkClicks(Integer urlLinkClicks) {
+            this.hasURL = true;
             this.urlLinkClicks = urlLinkClicks;
         }
 
@@ -262,6 +295,8 @@ public class Tweet {
         public void setUserProfileClicks(Integer userProfileClicks) {
             this.userProfileClicks = userProfileClicks;
         }
+
+        public boolean hasURL() { return this.hasURL; }
     }
 
     public NonPublicMetrics getNonPublicMetrics() {
