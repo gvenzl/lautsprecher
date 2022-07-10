@@ -2,7 +2,7 @@
  * Since: February 2022
  * Author: gvenzl
  * Name: Lautsprecher.java
- * Description:
+ * Description: Main entry point for Lautsprecher.
  *
  * Copyright 2022 Gerald Venzl
  *
@@ -25,9 +25,9 @@ package com.gvenzl;
 import com.gvenzl.config.Config;
 import com.gvenzl.config.ConfigIOException;
 import com.gvenzl.database.ConnectionManager;
-import com.gvenzl.database.Repository;
+import com.gvenzl.database.repository.Repository;
 import com.gvenzl.runner.analyze.Analyzer;
-import com.gvenzl.runner.publish.Publisher;
+import com.gvenzl.runner.publish.PublishScheduler;
 
 import java.sql.SQLException;
 
@@ -35,31 +35,18 @@ public class Lautsprecher {
 
     public static void main(String[] args) throws Exception {
 
+
         CommandLineParser parser = parseCommandLineArgs(args);
         runMode(parser);
 
-
-//        Platforms twitterRecord = Repository.getInstance().getPlatform(SocialPlatform.TWITTER.getKey());
-//        TwitterClient twitterClient = new TwitterClient(twitterRecord.apiKey(), twitterRecord.apiSecret(),
+//        Repository repo = new Repository(ConnectionManager.getConnectionManager().getConnection());
+//
+//        Platform twitterRecord = repo.getPlatform(SocialPlatform.TWITTER.getKey());
+//        TwitterClient twitterClient = new TwitterClient(twitterRecord.apiKey(), twitterRecord.apiKeySecret(),
 //                twitterRecord.accessToken(), twitterRecord.accessTokenSecret());
 //
-//        if (!twitterRecord.bearerToken().equals(twitterClient.getBearerToken())) {
-//            Repository.getInstance().storeTwitterBearerToken(twitterClient.getBearerToken());
-//        }
-//
-//        User user = twitterClient.getUserStats("geraldvenzl");
-//        Tweet tweet;
-//        //Tweet tweet = twitterClient.getTweet("1515043888028815360");
-//        //tweet = twitterClient.getTweet("1531879051807236096");
-//        // Tweet tweet = twitterClient.postTweet("And we are back!");
-//        Repository db = Repository.getInstance();
-//        db.storeTwitterUser(user);
-//
-//        //File file = new File("/Users/geraldvenzl/Downloads/Austria for English Speakers.jpeg");
-        //byte[] fileContent = Files.readAllBytes(file.toPath());
-
-        //Media media = twitterClient.uploadMedia(fileContent, "image/jpeg", MediaCategory.TWEET_IMAGE);
-        //twitterClient.postTweet("#Austria for English Speakers", new Media[] { media });
+//        Tweet tweet = twitterClient.getTweet("1545928522635522048");
+//        repo.storeTweetMetrics(tweet);
     }
 
     private static void storeConfig(CommandLineParser parser) throws ConfigIOException {
@@ -107,13 +94,23 @@ public class Lautsprecher {
                 storeSocialMediaDetails(parser);
                 System.out.println("Lautsprecher successfully configured.");
             } catch (ConfigIOException e) {
+                System.err.println("Error storing configuration.");
                 e.printStackTrace(System.err);
                 System.exit(1);
             }
         }
         else if (parser.isPublisher()) {
+
             System.out.println("Initializing publisher.");
-            new Publisher().run();
+            try {
+                new PublishScheduler().run();
+            } catch (ConfigIOException e) {
+                System.err.println("Error opening configuration.");
+                e.printStackTrace(System.err);
+            } catch (SQLException e) {
+                System.err.println("Database error");
+                e.printStackTrace(System.err);
+            }
         }
         else if (parser.isAnalyzer()) {
             System.out.println("Initializing analyzer.");

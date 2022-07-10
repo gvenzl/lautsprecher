@@ -2,7 +2,7 @@
  * Since: July 2022
  * Author: gvenzl
  * Name: Publisher.java
- * Description: Publishes posts on Social Media.
+ * Description: The publisher publishes posts on Social Media.
  *
  * Copyright 2022 Gerald Venzl
  *
@@ -22,9 +22,96 @@
 
 package com.gvenzl.runner.publish;
 
-public class Publisher {
+import com.gvenzl.config.ConfigIOException;
+import com.gvenzl.database.ConnectionManager;
+import com.gvenzl.database.repository.Repository;
+import com.gvenzl.database.repository.records.Platform;
+import com.gvenzl.database.repository.records.Publication;
+import com.gvenzl.database.repository.records.ScheduledPost;
+import com.gvenzl.social.SocialPlatform;
+import com.gvenzl.social.twitter.Tweet;
+import com.gvenzl.social.twitter.TwitterClient;
+import com.gvenzl.social.twitter.media.Media;
 
+import java.io.IOException;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.concurrent.LinkedBlockingQueue;
+
+public class Publisher implements Runnable {
+
+    private final LinkedBlockingQueue<ScheduledPost> scheduledPosts;
+    private final Repository repo;
+    private TwitterClient twitterClient = null;
+
+    public Publisher(LinkedBlockingQueue<ScheduledPost> scheduledPosts)
+            throws ConfigIOException, SQLException {
+        this.scheduledPosts = scheduledPosts;
+        repo = new Repository(ConnectionManager.getConnectionManager().getConnection());
+    }
+
+    @Override
     public void run() {
 
+        try {
+            while (true) {
+                // This will block if no item is available to publish
+                var post = scheduledPosts.take();
+
+                //repo.getPostDetails(post.postId())
+
+                try {
+                    // Retrieve actual post incl media.
+                    Platform platform = repo.getPlatform(post.platformId());
+                    Publication pub = repo.getPublication(post.postId(), platform.platformId());
+
+                    // Post needs to go onto Twitter
+                    if (platform.name().equalsIgnoreCase(SocialPlatform.TWITTER.toString())) {
+                        tweetPublication(pub);
+                    }
+                    else if (platform.name().equalsIgnoreCase(SocialPlatform.LINKEDIN.toString())) {
+                        // Post on LinkedIn
+                    }
+
+                } catch (SQLException e) {
+                    System.err.println("Database error.");
+                    e.printStackTrace(System.err);
+                }
+            }
+        } catch (InterruptedException e) {
+            System.err.println("Publisher got interrupted.");
+            e.printStackTrace(System.err);
+        }
+    }
+
+    private void tweetPublication(Publication pub) throws SQLException, InterruptedException {
+        // if we have no twitter client yet, get it.
+        if (null == twitterClient) {
+            Platform platform = repo.getPlatform(pub.platformId());
+            try {
+                twitterClient = new TwitterClient(
+                        platform.apiKey(),
+                        platform.apiKeySecret(),
+                        platform.accessToken(),
+                        platform.accessTokenSecret());
+            } catch (IOException e) {
+                System.err.println("Error establishing connection to Twitter.");
+                e.printStackTrace(System.err);
+            }
+
+            ArrayList<Media> media = new ArrayList<>(4);
+
+            for (com.gvenzl.database.repository.records.Media m : pub.attachedMedia()) {
+                media.add(new Media(m.content(), m.mimeType(), twitterClient.getMediaCategoryFromMimeType(m.mimeType())));
+            }
+
+            try {
+                Tweet tweet = twitterClient.postTweetWithMedia(pub.text(), media);
+                repo.storeTweet(pub.publicationId(), tweet);
+            } catch (IOException e) {
+                System.err.println("Error publishing tweet to Twitter.");
+                e.printStackTrace(System.err);
+            }
+        }
     }
 }
