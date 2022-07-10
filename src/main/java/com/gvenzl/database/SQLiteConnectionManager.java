@@ -45,7 +45,6 @@ public class SQLiteConnectionManager implements ConnectionManager {
                             Config.getInstance().getDatabaseName()
                     )
             );
-            conn.setAutoCommit(false);
         }
         catch (ConfigIOException e) {
             e.printStackTrace(System.err);

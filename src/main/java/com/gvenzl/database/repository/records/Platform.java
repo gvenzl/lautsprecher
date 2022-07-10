@@ -1,7 +1,7 @@
 /*
- * Since: March 2022
+ * Since: July 2022
  * Author: gvenzl
- * Name: Platforms.java
+ * Name: Platform.java
  * Description:
  *
  * Copyright 2022 Gerald Venzl
@@ -20,18 +20,18 @@
  *
  */
 
-package com.gvenzl.database;
+package com.gvenzl.database.repository.records;
 
-public record Platforms(
+public record Platform(
         Integer platformId,
         String name,
         String userId,
         String apiKey,
-        String apiSecret,
+        String apiKeySecret,
         String accessToken,
         String accessTokenSecret,
         String bearerToken) {
-    public Platforms {
+    public Platform {
         java.util.Objects.requireNonNull(platformId);
         java.util.Objects.requireNonNull(name);
         java.util.Objects.requireNonNull(userId);

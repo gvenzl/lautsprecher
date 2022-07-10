@@ -1,8 +1,8 @@
 /*
- * Since: February 2022
+ * Since: July 2022
  * Author: gvenzl
- * Name: Scheduler.java
- * Description: Scheduler
+ * Name: Media.java
+ * Description: Holds a media object
  *
  * Copyright 2022 Gerald Venzl
  *
@@ -20,7 +20,13 @@
  *
  */
 
-package com.gvenzl;
+package com.gvenzl.database.repository.records;
 
-public class Scheduler {
+import java.math.BigInteger;
+
+public record Media(
+        BigInteger mediaId,
+        String mimeType,
+        byte[] content
+) {
 }

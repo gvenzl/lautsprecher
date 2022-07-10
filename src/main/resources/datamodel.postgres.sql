@@ -148,14 +148,25 @@ CREATE TABLE publications
         REFERENCES platforms (platform_id)
 );
 
+--
+-- tweets: stores tweets
+--
+CREATE TABLE tweets
+(
+  tweet_id         VARCHAR(50)                   NOT NULL PRIMARY KEY,
+  publication_id   BIGINT                        NOT NULL,
+  tweet_tms        TIMESTAMP(0) WITH TIME ZONE   NOT NULL,
+  CONSTRAINT tweets_publications_fs_001
+     FOREIGN KEY (publication_id)
+        REFERENCES publications (publication_id)
+);
 
 --
 -- tweet_metrics: contains tweet metrics
 --
 CREATE TABLE tweet_metrics
 (
-  tweet_id                         VARCHAR(50)                   NOT NULL,
-  publication_id                   BIGINT                        NOT NULL,
+  tweet_id                         VARCHAR(50)                   NOT NULL PRIMARY KEY,
   pull_tms                         TIMESTAMP(0) WITH TIME ZONE   NOT NULL,
   public_retweet_count             BIGINT,
   public_reply_count               BIGINT,
@@ -176,8 +187,7 @@ CREATE TABLE tweet_metrics
   promoted_retweet_count           BIGINT,
   promoted_reply_count             BIGINT,
   promoted_like_count              BIGINT,
-  PRIMARY KEY (tweet_id, publication_id),
-  CONSTRAINT tweet_metrics_publications_fk_001
-     FOREIGN KEY (publication_id)
-        REFERENCES publications (publication_id)
+  CONSTRAINT tweet_metrics_tweets_fk_001
+     FOREIGN KEY (tweet_id)
+        REFERENCES tweets (tweet_id)
 );

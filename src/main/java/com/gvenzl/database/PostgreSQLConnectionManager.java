@@ -41,7 +41,6 @@ public class PostgreSQLConnectionManager implements ConnectionManager {
                         config.getDatabaseUser(), config.getDatabasePassword()
                     )
             );
-            conn.setAutoCommit(false);
         }
         catch (ConfigIOException e) {
             e.printStackTrace(System.err);
