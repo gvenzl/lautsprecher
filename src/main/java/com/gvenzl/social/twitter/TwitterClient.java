@@ -249,11 +249,47 @@ public class TwitterClient {
         return false;
     }
 
-    public ArrayList<Tweet> getTweets(String userName) throws IOException, InterruptedException {
-        ArrayList<Tweet> tweetList = new ArrayList<>();
-        return getTweets(userName, tweetList, null);
+    /**
+     * Gets a list of the latest Tweet Ids for a given Twitter username/handle.
+     * @param userName the Twitter username/handle.
+     * @param maxTweets the maximum number of tweets to return.
+     * @return a String array with Tweet Ids.
+     * @throws IOException if an error occurs during communication with Twitter.
+     * @throws InterruptedException if the communication with Twitter is interrupted.
+     */
+    public ArrayList<String> getTweetIds(String userName, Integer maxTweets) throws IOException, InterruptedException {
+        ArrayList<String> tweetList = new ArrayList<>();
+        return getTweetIds(userName,  tweetList, maxTweets, null);
     }
-    public ArrayList<Tweet> getTweets(String userName, ArrayList<Tweet> tweetList, String pagination_token) throws IOException, InterruptedException {
+
+    /**
+     * Gets a list of all Tweet Ids for a given Twitter username/handle.
+     * Note, depending on how many Tweets a user has made, this function may
+     * return a large list of Tweets back.
+     * Also, there are rate limits imposed by Twitter that may prevent
+     * fetching all Tweets ever posted.
+     * @param userName the Twitter username/handle.
+     * @return a String array with Tweet Ids.
+     * @throws IOException if an error occurs during communication with Twitter.
+     * @throws InterruptedException if the communication with Twitter is interrupted.
+     */
+    public ArrayList<String> getTweetIds(String userName) throws IOException, InterruptedException {
+        ArrayList<String> tweetList = new ArrayList<>();
+        return getTweetIds(userName, tweetList, null, null);
+    }
+
+    /**
+     * Recursive function to fetch all Tweet Ids.
+     * @param userName the Twitter username/handle.
+     * @param tweetList the String Array to append to.
+     * @param maxTweets the maximum number to tweets to fetch.
+     *                  If null, the function tries to fetch all Tweets.
+     * @param pagination_token the pagination_token from Twitter to get the next Tweets.
+     * @return a String array with Tweet Ids.
+     * @throws IOException if an error occurs during communication with Twitter.
+     * @throws InterruptedException if the communication with Twitter is interrupted.
+     */
+    private ArrayList<String> getTweetIds(String userName, ArrayList<String> tweetList, Integer maxTweets, String pagination_token) throws IOException, InterruptedException {
 
         User user = getUserStats(userName);
         String url = "https://api.twitter.com/2/users/" + user.userId() + "/tweets?max_results=100";
@@ -271,11 +307,17 @@ public class TwitterClient {
 
         JSONArray tweets = payload.getJSONArray("data");
         for (int i = 0; i < tweets.length(); i++) {
-            tweetList.add(getTweet(tweets.getJSONObject(i).getString("id")));
+            tweetList.add(tweets.getJSONObject(i).getString("id"));
+        }
+
+        if (null != maxTweets && tweetList.size() >= maxTweets) {
+            // Trim list to max size of tweets (last call may have gone over that limit)
+            tweetList.subList(maxTweets, tweetList.size()).clear();
+            return tweetList;
         }
 
         if (payload.getJSONObject("meta").has("next_token")) {
-            tweetList.addAll(getTweets(userName, tweetList, payload.getJSONObject("meta").getString("next_token")));
+            getTweetIds(userName, tweetList, maxTweets, payload.getJSONObject("meta").getString("next_token"));
         }
 
         return tweetList;
