@@ -59,6 +59,7 @@ CREATE TABLE platforms
   platform_id           INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
   name                  VARCHAR(255)NOT NULL,
   user_id               VARCHAR(255),
+  user_name             VARCHAR(255),
   api_key               VARCHAR(255),
   api_key_secret        VARCHAR(255),
   access_token          VARCHAR(255),

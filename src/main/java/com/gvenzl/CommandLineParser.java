@@ -41,7 +41,7 @@ public class CommandLineParser {
     private final static String TWITTER_API_SECRET = "-twitterapikeysecret";
     private final static String TWITTER_ACCESS_TOKEN = "-twitteraccesstoken";
     private final static String TWITTER_ACCESS_TOKEN_SECRET = "-twitteraccesstokensecret";
-    private final static String TWITTER_USER_ID = "-twitteruserid";
+    private final static String TWITTER_USER_NAME = "-twitterusername";
 
     private boolean publisher = false;
     private boolean analyzer = false;
@@ -59,7 +59,7 @@ public class CommandLineParser {
     private String twitterApiKeySecret = "";
     private String twitterAccessToken = "";
     private String twitterAccessTokenSecret = "";
-    private String twitterUserId = "";
+    private String twitterUserName = "";
 
     public void parse(String[] args) {
         for (int i=0; i<args.length; i++) {
@@ -106,8 +106,8 @@ public class CommandLineParser {
                 case TWITTER_ACCESS_TOKEN_SECRET -> {
                     twitterAccessTokenSecret = args[++i];
                 }
-                case TWITTER_USER_ID -> {
-                    twitterUserId = args[++i];
+                case TWITTER_USER_NAME -> {
+                    twitterUserName = args[++i];
                 }
             }
         }
@@ -124,6 +124,7 @@ public class CommandLineParser {
         System.out.println("    -dbuser                   Database user.");
         System.out.println("    -dbpass                   Database user password.");
         System.out.println();
+        System.out.println("    -twitterusername          Twitter user name (Twitter handle).");
         System.out.println("    -twitterapikey            Twitter API key.");
         System.out.println("    -twitterapikeysecret      Twitter API key secret.");
         System.out.println("    -twitteraccesstoken       Twitter Access token");
@@ -182,8 +183,8 @@ public class CommandLineParser {
         return twitterAccessTokenSecret;
     }
 
-    public String getTwitterUserId() {
-        return twitterUserId;
+    public String getTwitterUserName() {
+        return twitterUserName;
     }
 
 }

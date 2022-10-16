@@ -26,6 +26,7 @@ public record Platform(
         Integer platformId,
         String name,
         String userId,
+        String userName,
         String apiKey,
         String apiKeySecret,
         String accessToken,

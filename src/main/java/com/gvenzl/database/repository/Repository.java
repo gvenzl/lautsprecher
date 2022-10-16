@@ -57,10 +57,10 @@ public class Repository {
         INSTANCE = this;
     }
 
-    public void storeTwitterCredentials(String userId, String apiKey, String apiKeySecret,
+    public void storeTwitterCredentials(String userName, String apiKey, String apiKeySecret,
                                         String accessToken, String accessTokenSecret)
             throws SQLException {
-        storeSocialCredentials(SocialPlatform.TWITTER, userId, apiKey, apiKeySecret, accessToken, accessTokenSecret);
+        storeSocialCredentials(SocialPlatform.TWITTER, userName, apiKey, apiKeySecret, accessToken, accessTokenSecret);
     }
 
     public void storeTwitterBearerToken(String bearerToken) throws SQLException {
@@ -194,13 +194,13 @@ public class Repository {
         stmt.execute();
     }
 
-    private void storeSocialCredentials(SocialPlatform platforms, String userId, String apiKey, String apiKeySecret,
+    private void storeSocialCredentials(SocialPlatform platforms, String userName, String apiKey, String apiKeySecret,
                                         String accesssToken, String accessTokenSecret)
             throws SQLException {
-        var sql = "UPDATE platforms SET user_id=?, api_key=?, api_key_secret=?, access_token=?, access_token_secret=?" +
+        var sql = "UPDATE platforms SET user_name=?, api_key=?, api_key_secret=?, access_token=?, access_token_secret=?" +
                   "   WHERE name=?";
         var stmt = conn.prepareStatement(sql);
-        stmt.setString(1, userId);
+        stmt.setString(1, userName);
         stmt.setString(2, apiKey);
         stmt.setString(3, apiKeySecret);
         stmt.setString(4, accesssToken);
@@ -210,7 +210,7 @@ public class Repository {
     }
 
     public Platform getPlatform(String name) throws SQLException {
-        var sql = "SELECT platform_id, name, user_id, api_key, api_key_secret," +
+        var sql = "SELECT platform_id, name, user_id, user_name, api_key, api_key_secret," +
                   " access_token, access_token_secret, bearer_token" +
                   "   FROM platforms WHERE name = ?";
         var stmt = conn.prepareStatement(sql);
@@ -225,6 +225,7 @@ public class Repository {
                 res.getInt("platform_id"),
                 res.getString("name"),
                 res.getString("user_id"),
+                res.getString("user_name"),
                 res.getString("api_key"),
                 res.getString("api_key_secret"),
                 res.getString("access_token"),
@@ -280,7 +281,7 @@ public class Repository {
     }
 
     public Platform getPlatform(Integer platform_id) throws SQLException {
-        var sql = "SELECT platform_id, name, user_id, api_key, api_key_secret," +
+        var sql = "SELECT platform_id, name, user_id, user_name, api_key, api_key_secret," +
                   "   access_token, access_token_secret, bearer_token" +
                   " FROM platforms p " +
                   "  WHERE platform_id  = ?";
@@ -297,6 +298,7 @@ public class Repository {
                 res.getInt("platform_id"),
                 res.getString("name"),
                 res.getString("user_id"),
+                res.getString("user_name"),
                 res.getString("api_key"),
                 res.getString("api_key_secret"),
                 res.getString("access_token"),
