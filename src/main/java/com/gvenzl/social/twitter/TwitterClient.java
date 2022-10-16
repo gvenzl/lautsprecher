@@ -28,6 +28,7 @@ import com.gvenzl.rest.RESTClient;
 import com.gvenzl.social.twitter.media.Media;
 import com.gvenzl.social.twitter.media.MediaCategory;
 import com.gvenzl.utils.StringSplitter;
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.IOException;
@@ -129,7 +130,7 @@ public class TwitterClient {
         // https://api.twitter.com/2/tweets?ids=N,N,N
         final String baseUrl = "https://api.twitter.com/2/tweets/" + id;
 
-        final String publicTweetParams = "tweet.fields=author_id,created_at,id,text,public_metrics";
+        final String publicTweetParams = "tweet.fields=author_id,created_at,id,text,public_metrics,referenced_tweets";
         final String authorizedTweetParams = "tweet.fields=non_public_metrics,organic_metrics";
         final String promotedTweetParam = "tweet.fields=promoted_metrics";
 
@@ -139,7 +140,7 @@ public class TwitterClient {
         httpResult = client.get(url);
 
         if (httpResult.statusCode() >= 400) {
-            throw new RuntimeException("Cannot retrieve tweet details: " + httpResult.toString());
+            throw new RuntimeException("Cannot retrieve tweet details: " + httpResult.toString() + ": " + httpResult.body());
         }
 
         tw = new JSONObject(httpResult.body()).getJSONObject("data");
@@ -155,6 +156,7 @@ public class TwitterClient {
                 )
         );
         tweet.setAuthorId(tw.getString("author_id"));
+        tweet.isRetweet(getRetweet(tw));
 
         // Public metrics
 
@@ -165,11 +167,12 @@ public class TwitterClient {
         tweet.getPublicMetrics().setRetweetCount(publicMetrics.getInt("retweet_count"));
 
         // Get other metrics if OAuth1 is available (OAuth2 not supported by the API)
-        // and the tweet is less than 30 days old.
-        // Metrics will no longer be available for tweets older than 30 days.
         if (null != oAuth1) {
 
-            if (tweet.getCreatedAt().isAfter(OffsetDateTime.now(ZoneId.of("UTC")).minusDays(30))) {
+            // Only get metrics when the tweet is less than 30 days old and not a retweet.
+            // Metrics will no longer be available for tweets older than 30 days.
+            // Metric are not available for Retweets
+            if (tweet.getCreatedAt().isAfter(OffsetDateTime.now(ZoneId.of("UTC")).minusDays(30)) && !tweet.isRetweet()) {
 
                 // Retrieve organic metrics
                 url = baseUrl + "?" + authorizedTweetParams;
@@ -227,6 +230,55 @@ public class TwitterClient {
         }
 
         return tweet;
+    }
+
+    /**
+     * Returns whether the tweet is a retweet or not.
+     * @param tw the tweet to check as a {@link JSONObject}.
+     * @return true if the tweet is a retweet, otherwise false.
+     */
+    private boolean getRetweet(JSONObject tw) {
+        if (tw.has("referenced_tweets")) {
+            JSONArray references = tw.getJSONArray("referenced_tweets");
+            for (int i=0; i<references.length(); i++) {
+                if ("retweeted".equals(references.getJSONObject(i).getString("type"))) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public ArrayList<Tweet> getTweets(String userName) throws IOException, InterruptedException {
+        ArrayList<Tweet> tweetList = new ArrayList<>();
+        return getTweets(userName, tweetList, null);
+    }
+    public ArrayList<Tweet> getTweets(String userName, ArrayList<Tweet> tweetList, String pagination_token) throws IOException, InterruptedException {
+
+        User user = getUserStats(userName);
+        String url = "https://api.twitter.com/2/users/" + user.userId() + "/tweets?max_results=100";
+        if (null != pagination_token && !pagination_token.isEmpty()) {
+            url += "&pagination_token=" + pagination_token;
+        }
+        client.setHeader("Authorization", oAuth2.getBearerAuthString());
+        HttpResponse<String> httpResult = client.get(url);
+
+        if (httpResult.statusCode() >= 400) {
+            throw new RuntimeException("Cannot retrieve tweet details: " + httpResult.toString());
+        }
+
+        JSONObject payload = new JSONObject(httpResult.body());
+
+        JSONArray tweets = payload.getJSONArray("data");
+        for (int i = 0; i < tweets.length(); i++) {
+            tweetList.add(getTweet(tweets.getJSONObject(i).getString("id")));
+        }
+
+        if (payload.getJSONObject("meta").has("next_token")) {
+            tweetList.addAll(getTweets(userName, tweetList, payload.getJSONObject("meta").getString("next_token")));
+        }
+
+        return tweetList;
     }
 
     /**

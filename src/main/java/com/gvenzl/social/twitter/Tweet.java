@@ -30,6 +30,7 @@ public class Tweet {
     private String text;
     private String authorId;
     private OffsetDateTime createdAt;
+    private boolean isRetweet = false;
 
     private final PublicMetrics publicMetrics;
     private NonPublicMetrics nonPublicMetrics;
@@ -73,6 +74,14 @@ public class Tweet {
 
     public void setCreatedAt(OffsetDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public boolean isRetweet() {
+        return isRetweet;
+    }
+
+    public void isRetweet(boolean isRetweet) {
+        this.isRetweet = isRetweet;
     }
 
     public NonPublicMetrics addNonPublicMetrics() {
