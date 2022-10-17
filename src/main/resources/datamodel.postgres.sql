@@ -167,7 +167,7 @@ CREATE TABLE tweets
 --
 CREATE TABLE tweet_metrics
 (
-  tweet_id                         VARCHAR(50)                   NOT NULL PRIMARY KEY,
+  tweet_id                         VARCHAR(50)                   NOT NULL,
   pull_tms                         TIMESTAMP(0) WITH TIME ZONE   NOT NULL,
   public_retweet_count             BIGINT,
   public_reply_count               BIGINT,
@@ -188,6 +188,7 @@ CREATE TABLE tweet_metrics
   promoted_retweet_count           BIGINT,
   promoted_reply_count             BIGINT,
   promoted_like_count              BIGINT,
+  PRIMARY KEY (tweet_id, pull_tms),
   CONSTRAINT tweet_metrics_tweets_fk_001
      FOREIGN KEY (tweet_id)
         REFERENCES tweets (tweet_id)
