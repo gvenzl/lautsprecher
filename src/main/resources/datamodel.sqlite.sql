@@ -155,7 +155,7 @@ CREATE TABLE publications
 CREATE TABLE tweets
 (
   tweet_id         VARCHAR(50)   NOT NULL PRIMARY KEY,
-  publication_id   BIGINT        NOT NULL,
+  publication_id   BIGINT        ,
   tweet_tms        TIMESTAMP     NOT NULL,
   CONSTRAINT tweets_publications_fs_001
      FOREIGN KEY (publication_id)
