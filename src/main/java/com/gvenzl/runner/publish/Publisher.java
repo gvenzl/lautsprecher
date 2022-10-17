@@ -85,7 +85,8 @@ public class Publisher implements Runnable {
     }
 
     private void tweetPublication(Publication pub) throws SQLException, InterruptedException {
-        // if we have no twitter client yet, get it.
+
+        // If we have no twitter client yet, get it.
         if (null == twitterClient) {
             Platform platform = repo.getPlatform(pub.platformId());
             try {
@@ -98,7 +99,11 @@ public class Publisher implements Runnable {
                 System.err.println("Error establishing connection to Twitter.");
                 e.printStackTrace(System.err);
             }
+        }
 
+        Tweet tweet = null;
+
+        if (!pub.attachedMedia().isEmpty()) {
             ArrayList<Media> media = new ArrayList<>(4);
 
             for (com.gvenzl.database.repository.records.Media m : pub.attachedMedia()) {
@@ -106,12 +111,24 @@ public class Publisher implements Runnable {
             }
 
             try {
-                Tweet tweet = twitterClient.postTweetWithMedia(pub.text(), media);
-                repo.storeTweet(pub.publicationId(), tweet);
+                tweet = twitterClient.postTweetWithMedia(pub.text(), media);
             } catch (IOException e) {
                 System.err.println("Error publishing tweet to Twitter.");
                 e.printStackTrace(System.err);
             }
+        }
+        else {
+            try {
+                tweet = twitterClient.postTweet(pub.text());
+            } catch (IOException e) {
+                System.err.println("Error publishing tweet to Twitter.");
+                e.printStackTrace(System.err);
+            }
+        }
+
+        // If tweet publishing didn't fail, store the tweet
+        if (null != tweet) {
+            repo.storeTweet(pub.publicationId(), tweet);
         }
     }
 }

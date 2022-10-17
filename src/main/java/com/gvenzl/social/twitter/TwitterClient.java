@@ -333,7 +333,6 @@ public class TwitterClient {
     }
 
     public Tweet postTweetWithMedia(String text, List<Media> media) throws IOException, InterruptedException {
-        ArrayList<Media> tweetMedias = new ArrayList<>(4);
 
         // Upload media to Twitter and store Twitter ID.
         for (Media m : media) {

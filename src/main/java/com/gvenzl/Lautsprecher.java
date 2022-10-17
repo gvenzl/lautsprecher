@@ -26,26 +26,31 @@ import com.gvenzl.config.Config;
 import com.gvenzl.config.ConfigIOException;
 import com.gvenzl.database.ConnectionManager;
 import com.gvenzl.database.repository.Repository;
+import com.gvenzl.database.repository.records.Platform;
 import com.gvenzl.runner.analyze.Analyzer;
 import com.gvenzl.runner.publish.PublishScheduler;
+import com.gvenzl.social.SocialPlatform;
+import com.gvenzl.social.twitter.TwitterClient;
 
 import java.sql.SQLException;
+import java.util.ArrayList;
 
 public class Lautsprecher {
 
     public static void main(String[] args) throws Exception {
 
 
-        CommandLineParser parser = parseCommandLineArgs(args);
-        runMode(parser);
+//        CommandLineParser parser = parseCommandLineArgs(args);
+//        runMode(parser);
 
-//        Repository repo = new Repository(ConnectionManager.getConnectionManager().getConnection());
-//
-//        Platform twitterRecord = repo.getPlatform(SocialPlatform.TWITTER.getKey());
-//        TwitterClient twitterClient = new TwitterClient(twitterRecord.apiKey(), twitterRecord.apiKeySecret(),
-//                twitterRecord.accessToken(), twitterRecord.accessTokenSecret());
-//
-//        Tweet tweet = twitterClient.getTweet("1545928522635522048");
+
+        Repository repo = new Repository(ConnectionManager.getConnectionManager().getConnection());
+
+        Platform twitterRecord = repo.getPlatform(SocialPlatform.TWITTER.getKey());
+        TwitterClient twitterClient = new TwitterClient(twitterRecord.apiKey(), twitterRecord.apiKeySecret(),
+                twitterRecord.accessToken(), twitterRecord.accessTokenSecret());
+
+        ArrayList<String> tweets = twitterClient.getTweetIds("geraldvenzl", 500);
 //        repo.storeTweetMetrics(tweet);
     }
 
@@ -69,7 +74,7 @@ public class Lautsprecher {
             }
 
             Repository repo = new Repository(dbConnManager.getConnection());
-            repo.storeTwitterCredentials(parser.getTwitterUserId(),
+            repo.storeTwitterCredentials(parser.getTwitterUserName(),
                     parser.getTwitterApiKey(), parser.getTwitterApiKeySecret(),
                     parser.getTwitterAccessToken(), parser.getTwitterAccessTokenSecret());
         } catch (SQLException e) {
