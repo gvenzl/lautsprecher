@@ -209,6 +209,12 @@ public class Repository {
         stmt.executeUpdate();
     }
 
+    /**
+     * Gets a platform by its name.
+     * @param name the name to get the platform for (case-sensitive).
+     * @return a new {@link Platform} object containing the platform.
+     * @throws SQLException database error during retrieval of the platform details.
+     */
     public Platform getPlatform(String name) throws SQLException {
         var sql = "SELECT platform_id, name, user_id, user_name, api_key, api_key_secret," +
                   " access_token, access_token_secret, bearer_token" +
@@ -255,6 +261,12 @@ public class Repository {
         conn.commit();
     }
 
+    /**
+     * Returns the next posts to publish.
+     * @param forNextMinutes specifies for how many minutes in the future scheduled posts should be retrieved.
+     * @return an array containing scheduled posts to be published.
+     * @throws SQLException any database error while querying for schedule posts.
+     */
     public ArrayList<ScheduledPost> getNextPosts(int forNextMinutes) throws SQLException {
 
         var entries = new ArrayList<ScheduledPost>();
@@ -280,6 +292,12 @@ public class Repository {
         return entries;
     }
 
+    /**
+     * Retrieves platform per its Id.
+     * @param platform_id the platform Id for which to retrieve the platform.
+     * @return a new {@link Platform} object.
+     * @throws SQLException any database error while retrieving the platform.
+     */
     public Platform getPlatform(Integer platform_id) throws SQLException {
         var sql = "SELECT platform_id, name, user_id, user_name, api_key, api_key_secret," +
                   "   access_token, access_token_secret, bearer_token" +
@@ -305,6 +323,40 @@ public class Repository {
                 res.getString("access_token_secret"),
                 res.getString("bearer_token")
         );
+    }
+
+    /**
+     * Returns all platforms that are configured.
+     * @return an array containing all {@link Platform} objects.
+     * @throws SQLException any database error retrieving the database platforms.
+     */
+    public ArrayList<Platform> getAllPlatforms() throws SQLException {
+        var sql = "SELECT platform_id, name, user_id, user_name, api_key, api_key_secret," +
+                "   access_token, access_token_secret, bearer_token" +
+                " FROM platforms p";
+
+        var stmt = conn.prepareStatement(sql);
+        var res = stmt.executeQuery();
+
+        ArrayList<Platform> platforms = new ArrayList<>();
+
+        while (res.next()) {
+            platforms.add(
+                    new Platform(
+                            res.getInt("platform_id"),
+                            res.getString("name"),
+                            res.getString("user_id"),
+                            res.getString("user_name"),
+                            res.getString("api_key"),
+                            res.getString("api_key_secret"),
+                            res.getString("access_token"),
+                            res.getString("access_token_secret"),
+                            res.getString("bearer_token")
+                    )
+            );
+        }
+
+        return platforms;
     }
 
     public Publication getPublication(BigInteger postId, Integer platformId) throws SQLException {

@@ -1,8 +1,8 @@
 /*
- * Since: July 2022
+ * Since: October 2022
  * Author: gvenzl
  * Name: Analyzer.java
- * Description: Analyzes social media posts.
+ * Description:
  *
  * Copyright 2022 Gerald Venzl
  *
@@ -22,9 +22,33 @@
 
 package com.gvenzl.runner.analyze;
 
+import com.gvenzl.config.ConfigIOException;
+import com.gvenzl.database.ConnectionManager;
+import com.gvenzl.database.repository.Repository;
+import com.gvenzl.database.repository.records.Platform;
+import com.gvenzl.social.SocialPlatform;
+
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.Objects;
+
 public class Analyzer {
 
+    private final ArrayList<Thread> analyzerThreads = new ArrayList<>();
+
+    public Analyzer() throws ConfigIOException, SQLException {
+        for (Platform platform : new Repository(ConnectionManager.getConnectionManager().getConnection()).getAllPlatforms()) {
+            if (Objects.equals(platform.name(), SocialPlatform.TWITTER.getKey())) {
+                analyzerThreads.add(new Thread(new TwitterAnalyzer()));
+            }
+        }
+
+
+    }
     public void run() {
+        for (Thread th : analyzerThreads) {
+            th.start();
+        }
 
     }
 }

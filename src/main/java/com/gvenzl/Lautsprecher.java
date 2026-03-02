@@ -26,32 +26,18 @@ import com.gvenzl.config.Config;
 import com.gvenzl.config.ConfigIOException;
 import com.gvenzl.database.ConnectionManager;
 import com.gvenzl.database.repository.Repository;
-import com.gvenzl.database.repository.records.Platform;
 import com.gvenzl.runner.analyze.Analyzer;
 import com.gvenzl.runner.publish.PublishScheduler;
-import com.gvenzl.social.SocialPlatform;
-import com.gvenzl.social.twitter.TwitterClient;
 
 import java.sql.SQLException;
-import java.util.ArrayList;
 
 public class Lautsprecher {
 
     public static void main(String[] args) throws Exception {
 
 
-//        CommandLineParser parser = parseCommandLineArgs(args);
-//        runMode(parser);
-
-
-        Repository repo = new Repository(ConnectionManager.getConnectionManager().getConnection());
-
-        Platform twitterRecord = repo.getPlatform(SocialPlatform.TWITTER.getKey());
-        TwitterClient twitterClient = new TwitterClient(twitterRecord.apiKey(), twitterRecord.apiKeySecret(),
-                twitterRecord.accessToken(), twitterRecord.accessTokenSecret());
-
-        ArrayList<String> tweets = twitterClient.getTweetIds("geraldvenzl", 500);
-//        repo.storeTweetMetrics(tweet);
+        CommandLineParser parser = parseCommandLineArgs(args);
+        runMode(parser);
     }
 
     private static void storeConfig(CommandLineParser parser) throws ConfigIOException {
@@ -91,35 +77,30 @@ public class Lautsprecher {
     }
 
     private static void runMode(CommandLineParser parser) {
-        if (parser.isConfiguration()) {
-            try {
+        try {
+            if (parser.isConfiguration()) {
                 System.out.println("Storing configuration information.");
                 storeConfig(parser);
                 System.out.println("Storing social media credentials into the database.");
                 storeSocialMediaDetails(parser);
                 System.out.println("Lautsprecher successfully configured.");
-            } catch (ConfigIOException e) {
-                System.err.println("Error storing configuration.");
-                e.printStackTrace(System.err);
-                System.exit(1);
             }
-        }
-        else if (parser.isPublisher()) {
-
-            System.out.println("Initializing publisher.");
-            try {
+            else if (parser.isPublisher()) {
+                System.out.println("Initializing publisher.");
                 new PublishScheduler().run();
-            } catch (ConfigIOException e) {
-                System.err.println("Error opening configuration.");
-                e.printStackTrace(System.err);
-            } catch (SQLException e) {
-                System.err.println("Database error");
-                e.printStackTrace(System.err);
             }
-        }
-        else if (parser.isAnalyzer()) {
-            System.out.println("Initializing analyzer.");
-            new Analyzer().run();
+            else if (parser.isAnalyzer()) {
+                System.out.println("Initializing analyzer.");
+                new Analyzer().run();
+            }
+        } catch (ConfigIOException e) {
+            System.err.println("Error opening configuration.");
+            e.printStackTrace(System.err);
+            System.exit(1);
+        } catch (SQLException e) {
+            System.err.println("Database error");
+            e.printStackTrace(System.err);
+            System.exit(1);
         }
     }
 }
